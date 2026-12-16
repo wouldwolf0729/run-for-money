@@ -136,12 +136,84 @@ details.rules summary{cursor:pointer;font-weight:900;min-height:2.5rem;display:f
 details.rules p,details.rules li{line-height:1.75}
 .kbd{display:inline-block;border:1px solid var(--border);border-bottom-width:3px;border-radius:.35rem;
   padding:0 .4rem;background:var(--chip);font-weight:700;font-size:.85em}
+/* SCOUT-style table layout */
+body{overflow-x:hidden}
+.mini-bar{display:flex;gap:.35rem;margin-left:auto;align-self:flex-start;flex:none}
+.mini-btn{min-height:1.9rem;padding:.18rem .6rem;font-size:.8rem;font-weight:800;border-radius:.5rem;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);line-height:1.2}
+.mini-btn.danger{color:var(--danger);border-color:var(--danger)}
+.status-bar{background:linear-gradient(180deg,#2b2410,#171306);color:#f5e9c8;border:1px solid #000;
+  border-radius:1rem;padding:.65rem .8rem;display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:center;
+  position:sticky;top:.4rem;z-index:40;box-shadow:var(--shadow);margin-bottom:.8rem}
+.status-bar .time-block{background:#0d0b04;border-radius:.7rem;padding:.3rem .7rem;text-align:center;flex:none}
+.status-bar .time-block .lab{font-size:.68rem;color:#cbbd8f;letter-spacing:.15em}
+.status-bar .time-block .big{font-size:1.5rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:#ffe9a8}
+.status-bar .phase-title{font-size:1.15rem;font-weight:900;color:#ffd968;white-space:nowrap}
+.status-bar .hint{flex:1 1 220px;min-width:0;line-height:1.5;font-size:.92rem;color:#f0e4c0}
+.status-bar .stat{text-align:center;flex:none}
+.status-bar .stat .lab{font-size:.68rem;color:#cbbd8f;letter-spacing:.1em}
+.status-bar .stat .val{font-weight:900;font-variant-numeric:tabular-nums}
+.status-bar .mini-btn{background:#f7f4e8;color:#26241a;border-color:#000}
+.status-bar .mini-btn.danger{color:#b3372a}
+.status-bar .warn{color:#ff9d8a;font-weight:900}
+.table-grid{display:grid;gap:.9rem;align-items:start}
+@media(min-width:1020px){.table-grid{grid-template-columns:248px minmax(0,1fr) 232px}}
+.players-col{display:grid;gap:.55rem;align-content:start}
+.player-row{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;cursor:pointer;
+  background:var(--surface);border:1px solid var(--border);border-radius:.9rem;padding:.45rem .6rem;color:var(--text)}
+.player-row.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.player-row .avatar{width:2.5rem;height:2.5rem;font-size:1.05rem}
+.prize-pill{background:#141310;color:#fff;border-radius:999px;padding:.28rem .75rem;font-weight:900;
+  font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.95rem}
+.player-meta{min-width:0;line-height:1.35}
+.player-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-meta span{font-size:.78rem;color:var(--dim)}
+.action-col{display:grid;gap:.7rem;align-content:start}
+.action-btn{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;cursor:pointer;
+  background:var(--chip);color:#26241a;border:3px solid var(--gold);border-radius:999px;
+  padding:.65rem 1rem;min-height:4.4rem;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(prefers-color-scheme:dark){.action-btn{background:#f7f0d8}}
+.action-btn .ic{width:2.6rem;height:2.6rem;border-radius:.8rem;background:var(--accent);color:var(--on-accent);
+  display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;flex:none}
+.action-btn b{display:block;font-size:1.05rem;line-height:1.25}
+.action-btn small{color:#6d6852;line-height:1.3;display:block}
+.action-btn.on{background:var(--gold)}
+.action-btn.primary-act{background:linear-gradient(160deg,#f2c14e,#d9a441)}
+.hand-strip{margin-top:.9rem;background:linear-gradient(180deg,#3a2c10,#241a06);color:#f5e9c8;
+  border:1px solid #000;border-radius:1.1rem;padding:.85rem 1rem}
+.hand-strip .hs-title{font-weight:900;text-align:center;margin-bottom:.6rem}
+.hand-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
+.hand-tile{background:var(--chip);color:#26241a;border-radius:.9rem;padding:.6rem .7rem;border:2px solid #fff;min-height:5.2rem}
+.hand-tile .lab{font-size:.72rem;color:#6d6852;font-weight:800;letter-spacing:.08em}
+.hand-tile .big{font-size:1.45rem;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+.hand-tile .stam{width:100%;margin-top:.35rem}
+.copy-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}
+.msg-bubble{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;width:min(94%,460px);
+  background:#fffdf4;color:#26241a;border-radius:999px;padding:.5rem 1.1rem;text-align:center;
+  font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.4);line-height:1.45}
+.msg-bubble small{display:block;font-weight:600;color:#6d6852}
+@media(max-width:1019px){
+  .table-grid{grid-template-columns:minmax(0,1fr)}
+  .stage-wrap{order:1}.action-col{order:2;grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .players-col{order:3;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+  .action-col .side-log{grid-column:1/-1}
+  .action-btn{flex-direction:column;align-items:center;text-align:center;border-radius:1.1rem;padding:.55rem .35rem;min-height:5.4rem;gap:.3rem}
+  .action-btn small{display:none}
+  .action-btn b{font-size:.95rem}
+  .hand-tiles{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:640px){
   .wrap{padding:.6rem}
-  .stage canvas{height:clamp(380px,58vh,560px)}
+  .stage canvas{height:clamp(340px,54vh,540px)}
   .hud .big{font-size:1.1rem}
   .touch-btns button{min-width:68px;min-height:50px}
   .joy{width:108px;height:108px}
+  .status-bar .phase-title{font-size:1rem}
+  .status-bar .hint{flex-basis:100%;order:5}
+  .player-row{gap:.4rem;padding:.4rem .45rem}
+  .player-row .avatar{width:2.15rem;height:2.15rem}
+  .prize-pill{padding:.2rem .5rem;font-size:.85rem}
+  .player-meta b{font-size:.92rem}
 }
 </style>
 </head>
@@ -192,11 +264,14 @@ var POINTS = {
 var PATROL = [[800,430],[420,380],[1180,470],[800,660],[300,640],[1330,600],[560,820],[1100,820],[800,300],[200,200],[1400,200]];
 var HUNTER_SPAWNS = [[800,440],[420,390],[1180,480],[800,670],[310,650],[1330,610]];
 
-var ui = { name:"", joinCode:"", soloCount:5, homeError:"", busy:"", confirm:null, rulesOpen:false };
+var ui = { name:"", joinCode:"", soloCount:5, soloHunterSpeed:"mid", soloBotSpeed:"mid", homeError:"", busy:"", confirm:null, info:null, rulesOpen:false };
+var SPEED_MULT={slow:0.88,mid:1,fast:1.12};
+var SPEED_LABEL={slow:"慢",mid:"中",fast:"快"};
 var client = {
   mode:"home", solo:false, code:"", mySeatId:null, myToken:null,
   state:null, view:null, peer:null, conns:{}, hostConn:null,
   connStatus:"", intentionalLeave:false, reconnectTries:0, lastPongAt:0, connStale:false,
+  shadowState:null, migrating:false, migrateTimers:[], lastSyncAt:0,
   inputs:{}, botState:{}, lastBannerId:0, bannerUntil:0, disp:{}, lastSnapAt:0
 };
 var localInput = { x:0, y:0, sprint:false, crouch:false, act:false };
@@ -230,11 +305,11 @@ function rulesHtml(){
   '<li><b>任務一・果實種子</b>：開局不久手機通知，到大臣宅邸取種子送到卑彌呼宅邸；限時內完成維持每秒 200，失敗降為一半。</li>'+
   '<li><b>任務二・古代鏡子</b>：中段到高床倉庫取鏡子送卑彌呼宅邸，完成後<b>獵人暫停 25 秒</b>。</li>'+
   '<li><b>獵人增援</b>：後段會有新獵人空降加入追捕。攜帶任務道具的人會在地圖上被標記，是否冒險自己決定。</li>'+
-  '<li>房間碼加入不用帳號，房主裝置主持遊戲，對局期間房主請保持頁面開啟。斷線者由機器人託管，重新加入同一房間碼可回到座位。</li>'+
+  '<li>房間碼加入不用帳號。切到背景處理其他事不會被踢出，回到畫面會自動同步；房主斷線或離開時會由其他真人自動接手主持，遊戲繼續不用重新加入。</li>'+
   '</ul></details>';
 }
 /* ================= 房間狀態 ================= */
-function defaultSettings(){return {total:5,duration:300,hunters:3,rate:200,botFill:true};}
+function defaultSettings(){return {total:5,duration:300,hunters:3,rate:200,botFill:true,hunterSpeed:"mid",botSpeed:"mid"};}
 function newRoomState(code){
   return {code:code,phase:"lobby",settings:defaultSettings(),seats:[],hostSeatId:null,
     game:null,log:[],countdownEndsAt:0};
@@ -247,10 +322,99 @@ function uniqueName(state,wanted){
   while(state.seats.some(function(s){return s.name===name;})){name=wanted+"("+i+")";i++;}
   return name;
 }
+function safeColor(c){return /^#[0-9a-fA-F]{6}$/.test(String(c||""))?c:"#888888";}
+function sanitizeSettings(st){
+  if(!st||typeof st!=="object")return defaultSettings();
+  return {total:clamp(Math.round(+st.total)||5,2,8),
+    duration:[180,300,480].indexOf(+st.duration)>=0?+st.duration:300,
+    hunters:clamp(Math.round(+st.hunters)||3,2,5),
+    rate:[100,200,300].indexOf(+st.rate)>=0?+st.rate:200,
+    botFill:!!st.botFill,
+    hunterSpeed:SPEED_MULT[st.hunterSpeed]?st.hunterSpeed:"mid",
+    botSpeed:SPEED_MULT[st.botSpeed]?st.botSpeed:"mid"};
+}
+function sanitizeView(view){
+  if(!view||typeof view!=="object")return view;
+  view.settings=sanitizeSettings(view.settings);
+  view.code=String(view.code||"").replace(/[^A-Za-z0-9]/g,"").slice(0,8);
+  view.countdown=clamp(Math.round(+view.countdown)||0,0,99);
+  view.hostSeatId=String(view.hostSeatId||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+  if(Array.isArray(view.seats))view.seats.forEach(function(x){
+    x.name=String(x.name||"").slice(0,20);
+    x.id=String(x.id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+    x.online=!!x.online;x.ready=!!x.ready;x.away=!!x.away;x.isBot=!!x.isBot;
+  });
+  if(view.game){
+    var g=view.game;
+    g.t=Math.max(0,+g.t||0);g.dur=clamp(+g.dur||300,30,3600);
+    g.rate=clamp(Math.round(+g.rate)||0,0,100000);
+    g.baseRate=clamp(Math.round(+g.baseRate)||0,0,100000);
+    g.freezeUntil=Math.max(0,+g.freezeUntil||0);
+    g.released=!!g.released;
+    if(g.missions)["seed","mirror"].forEach(function(k){
+      var m=g.missions[k];if(!m)return;
+      m.stage=["wait","active","carried","done","failed"].indexOf(m.stage)>=0?m.stage:"wait";
+      m.deadline=Math.max(0,+m.deadline||0);m.at=Math.max(0,+m.at||0);
+    });
+    if(Array.isArray(g.hunters))g.hunters.forEach(function(h){
+      h.x=+h.x||0;h.y=+h.y||0;h.dir=+h.dir||0;
+      h.state=["wait","patrol","search","chase"].indexOf(h.state)>=0?h.state:"patrol";
+      h.targetId=String(h.targetId||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40)||null;
+    });
+    if(g.banner){g.banner.id=Math.round(+g.banner.id)||0;
+      g.banner.title=String(g.banner.title||"").slice(0,60);
+      g.banner.text=String(g.banner.text||"").slice(0,300);}
+  }
+  if(view.game&&Array.isArray(view.game.runners))view.game.runners.forEach(function(r){
+    r.color=safeColor(r.color);r.name=String(r.name||"").slice(0,20);
+    r.prize=+r.prize||0;r.locked=+r.locked||0;r.stamina=clamp(+r.stamina||0,0,100);
+    r.x=+r.x||0;r.y=+r.y||0;r.dir=+r.dir||0;
+    r.seatId=String(r.seatId||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+    r.status=["alive","caught","surrendered","survived"].indexOf(r.status)>=0?r.status:"alive";
+    r.carry=(r.carry==="seed"||r.carry==="mirror")?r.carry:null;
+    r.crouch=!!r.crouch;r.hidden=!!r.hidden;r.isBot=!!r.isBot;
+    r.botControlled=!!r.botControlled;r.online=!!r.online;r.away=!!r.away;
+    r.prog=clamp(+r.prog||0,0,1);
+  });
+  if(view.game&&Array.isArray(view.game.results))view.game.results.forEach(function(r){
+    r.color=safeColor(r.color);r.name=String(r.name||"").slice(0,20);r.locked=+r.locked||0;
+    r.status=["alive","caught","surrendered","survived"].indexOf(r.status)>=0?r.status:"survived";r.isBot=!!r.isBot;
+  });
+  return view;
+}
+function sanitizeState(state){
+  if(!state||typeof state!=="object")return null;
+  sanitizeView(state);
+  state.phase=["lobby","playing","finished"].indexOf(state.phase)>=0?state.phase:"lobby";
+  state.countdownEndsAt=Math.max(0,+state.countdownEndsAt||0);
+  if(!Array.isArray(state.seats))state.seats=[];
+  state.seats.forEach(function(x){x.token=null;x.lastSeen=Math.max(0,+x.lastSeen||0);});
+  state.log=Array.isArray(state.log)?state.log.slice(-40).map(function(l){return String(l).slice(0,200);}):[];
+  if(state.game&&Array.isArray(state.game.runners))state.game.runners.forEach(function(r){
+    r.vx=+r.vx||0;r.vy=+r.vy||0;r.sprinting=!!r.sprinting;
+    r.caughtAt=Math.max(0,+r.caughtAt||0);
+    r.surrenderAt=clamp(+r.surrenderAt||0.7,0,1);r.brave=clamp(+r.brave||0,0,1);
+    r.progKind=String(r.progKind||"").replace(/[^a-z]/g,"").slice(0,12);
+  });
+  if(state.game&&Array.isArray(state.game.hunters))state.game.hunters.forEach(function(h){
+    h.lastX=+h.lastX||0;h.lastY=+h.lastY||0;h.loseT=Math.max(0,+h.loseT||0);
+    h.wpT=Math.max(0,+h.wpT||0);h.stuckT=Math.max(0,+h.stuckT||0);
+    h.dwell=Math.max(0,+h.dwell||0);h.alertT=Math.max(0,+h.alertT||0);
+    h.alertId=String(h.alertId||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40)||null;
+    h.wp=(Array.isArray(h.wp)&&h.wp.length===2)?[+h.wp[0]||0,+h.wp[1]||0]:null;
+    h.px=+h.px||h.x;h.py=+h.py||h.y;
+  });
+  if(state.game){
+    state.game.hunterMult=[0.88,1,1.12].indexOf(+state.game.hunterMult)>=0?+state.game.hunterMult:1;
+    state.game.botMult=[0.88,1,1.12].indexOf(+state.game.botMult)>=0?+state.game.botMult:1;
+    state.game.reinforced=!!state.game.reinforced;
+  }
+  return state;
+}
 function buildView(state){
   return {
     code:state.code,phase:state.phase,settings:state.settings,hostSeatId:state.hostSeatId,
-    seats:state.seats.map(function(s){return {id:s.id,name:s.name,isBot:s.isBot,online:s.online,ready:s.ready};}),
+    seats:state.seats.map(function(s){return {id:s.id,name:s.name,isBot:s.isBot,online:s.online,ready:s.ready,away:!!s.away};}),
     game:state.game?snapshotGame(state.game):null,
     log:state.log.slice(-30),
     countdown:state.countdownEndsAt?Math.max(0,Math.ceil((state.countdownEndsAt-Date.now())/1000)):0
@@ -263,22 +427,32 @@ function snapshotGame(g){
     runners:g.runners.map(function(r){return {seatId:r.seatId,name:r.name,color:r.color,x:Math.round(r.x),y:Math.round(r.y),
       dir:r.dir,status:r.status,prize:Math.floor(r.prize),locked:r.locked,stamina:Math.round(r.stamina),
       crouch:r.crouch,carry:r.carry,hidden:r.hidden,prog:r.prog,progKind:r.progKind,
-      isBot:r.isBot,botControlled:r.botControlled,online:r.online};}),
+      isBot:r.isBot,botControlled:r.botControlled,online:r.online,away:!!r.away};}),
     hunters:g.hunters.map(function(h){return {x:Math.round(h.x),y:Math.round(h.y),dir:h.dir,
       state:h.state,targetId:h.targetId};})};
 }
-function broadcast(){
+function syncState(){
+  var copy=JSON.parse(JSON.stringify(client.state));
+  copy.seats.forEach(function(seat){seat.token=null;});
+  return copy;
+}
+function broadcast(forceSync){
   if(client.mode!=="host"||!client.state)return;
-  client.view=buildView(client.state);
+  client.view=sanitizeView(buildView(client.state));
+  var now=Date.now();
+  var doSync=forceSync||now-client.lastSyncAt>1500;
+  if(doSync)client.lastSyncAt=now;
+  var syncMsg=doSync?{kind:"sync",state:syncState()}:null;
   Object.keys(client.conns).forEach(function(id){
     var c=client.conns[id];
-    if(c&&c.open){try{c.send({kind:"view",view:client.view});}catch(e){}}
+    if(c&&c.open){try{c.send({kind:"view",view:client.view});if(syncMsg)c.send(syncMsg);}catch(e){}}
   });
 }
 function lobbyReadyToStart(state){
   var humans=state.seats.filter(function(s){return !s.isBot;});
-  if(!humans.length)return false;
-  if(!humans.every(function(s){return s.online&&s.ready;}))return false;
+  var online=humans.filter(function(s){return s.online;});
+  if(!online.length)return false;
+  if(!online.every(function(s){return s.ready;}))return false;
   if(state.settings.botFill)return humans.length<=state.settings.total;
   return humans.length===state.settings.total;
 }
@@ -305,7 +479,7 @@ function applyAction(state,seat,action,args){
     if(client.mode==="host")render();
     return;
   }
-  if(action==="leave"&&state.phase==="lobby"){
+  if(action==="leave"&&(state.phase==="lobby"||state.phase==="finished")){
     state.seats=state.seats.filter(function(s){return s.id!==seat.id;});
     log(state,seat.name+" 離開房間。"); resetReady(state); updateCountdown(state); broadcast();
     if(client.mode==="host")render();
@@ -313,7 +487,10 @@ function applyAction(state,seat,action,args){
   }
   if(action==="again"&&seat.id===state.hostSeatId&&(state.phase==="finished"||state.phase==="playing")){
     state.phase="lobby"; state.game=null; resetReady(state);
-    log(state,"房主回到準備室，重新準備下一局。"); broadcast(); render();
+    state.log=[]; client.botState={}; client.inputs={}; client.disp={};
+    client.lastBannerId=0; client.bannerUntil=0;
+    log(state,"回到準備室，上一局訊息與標記已清除，重新準備下一局。");
+    broadcast(true); render();
     return;
   }
   if(action==="kick"&&seat.id===state.hostSeatId&&state.phase==="lobby"){
@@ -346,6 +523,7 @@ function cleanName(){
 function enterHostRoom(code,solo,total){
   var state=newRoomState(code);
   if(total)state.settings.total=total;
+  if(solo){state.settings.hunterSpeed=ui.soloHunterSpeed;state.settings.botSpeed=ui.soloBotSpeed;}
   var host=makeHumanSeat(ui.name.trim().slice(0,12));
   state.seats.push(host); state.hostSeatId=host.id;
   client.mode="host"; client.solo=!!solo; client.state=state; client.code=code;
@@ -392,16 +570,16 @@ function createRoom(attempt){
   });
 }
 function markOnline(seat){
-  var was=!seat.online; seat.online=true; seat.lastSeen=Date.now();
-  if(was&&client.state&&client.state.game){
+  var was=!seat.online; seat.online=true; seat.away=false; seat.lastSeen=Date.now();
+  if(client.state&&client.state.game){
     var r=client.state.game.runners.filter(function(x){return x.seatId===seat.id;})[0];
-    if(r){r.online=true;r.botControlled=r.isBot;}
+    if(r){r.online=true;r.away=false;if(!r.isBot)r.botControlled=false;}
   }
   return was;
 }
 function markOffline(seat){
   if(!seat.online)return false;
-  seat.online=false; seat.ready=false;
+  seat.online=false; seat.ready=false; seat.away=false;
   if(client.state&&client.state.game){
     var r=client.state.game.runners.filter(function(x){return x.seatId===seat.id;})[0];
     if(r&&r.status==="alive"){r.online=false;r.botControlled=true;}
@@ -420,10 +598,11 @@ function hostOnConnection(conn){
       if(data.token)existing=state.seats.filter(function(s){return s.token===data.token;})[0]||null;
       if(!existing)existing=state.seats.filter(function(s){return !s.online&&s.name===wanted;})[0]||null;
       if(existing){
+        if(!existing.token)existing.token=uid()+uid();
         boundSeatId=existing.id;
         var wasOffline=markOnline(existing);
         client.conns[existing.id]=conn;
-        conn.send({kind:"welcome",seatId:existing.id,token:existing.token,view:buildView(state)});
+        conn.send({kind:"welcome",seatId:existing.id,token:existing.token,view:buildView(state)});conn.send({kind:"sync",state:syncState()});
         if(wasOffline)log(state,existing.name+" 已重新連線，回到座位。");
         updateCountdown(state);broadcast();
         if(state.phase==="lobby")render();
@@ -441,7 +620,7 @@ function hostOnConnection(conn){
       state.seats.push(seat); boundSeatId=seat.id; client.conns[seat.id]=conn;
       log(state,seat.name+" 加入房間，請在準備室按「準備」。");
       resetReady(state); updateCountdown(state);
-      conn.send({kind:"welcome",seatId:seat.id,token:seat.token,view:buildView(state)});
+      conn.send({kind:"welcome",seatId:seat.id,token:seat.token,view:buildView(state)});conn.send({kind:"sync",state:syncState()});
       broadcast(); render();
       return;
     }
@@ -455,7 +634,7 @@ function hostOnConnection(conn){
     if(data.kind==="input"){
       markOnline(actor);
       client.inputs[actor.id]={x:clamp(+data.x||0,-1,1),y:clamp(+data.y||0,-1,1),
-        sprint:!!data.sprint,crouch:!!data.crouch,act:!!data.act};
+        sprint:!!data.sprint,crouch:!!data.crouch,act:!!data.act,t:Date.now()};
       return;
     }
     if(data.kind==="act"){
@@ -487,11 +666,12 @@ function joinRoom(code,isReconnect){
   if(code.length<4){ui.homeError="請輸入房間碼";render();return;}
   if(typeof Peer==="undefined"){ui.homeError="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
   if(!isReconnect){ui.busy="正在連線到房間 "+code+"…";ui.homeError="";render();}
+  if(client.peer){try{client.peer.destroy();}catch(e){}}
   var peer=new Peer(); client.peer=peer;
   var settled=false;
   var timer=setTimeout(function(){
     if(settled)return;settled=true;try{peer.destroy();}catch(e){}
-    if(isReconnect){scheduleReconnect();return;}
+    if(isReconnect){migrationRetry();return;}
     ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
   },15000);
   peer.on("open",function(){
@@ -502,16 +682,17 @@ function joinRoom(code,isReconnect){
     });
     conn.on("data",function(data){
       if(!data||typeof data!=="object")return;
+      if(data.kind==="sync"){client.shadowState=sanitizeState(data.state);return;}
       if(data.kind==="welcome"){
-        settled=true;clearTimeout(timer);
+        settled=true;clearTimeout(timer);clearMigration();
         var prevPhase=client.view?client.view.phase:null;
         client.mode="guest";client.solo=false;client.code=code;
-        client.mySeatId=data.seatId;client.myToken=data.token;client.view=data.view;
+        client.mySeatId=data.seatId;client.myToken=data.token;client.view=sanitizeView(data.view);
         client.connStatus="";client.reconnectTries=0;client.lastPongAt=Date.now();client.connStale=false;
         ui.busy="";render();
       }else if(data.kind==="view"){
         var oldPhase=client.view?client.view.phase:null;
-        client.view=data.view;client.lastPongAt=Date.now();client.connStale=false;
+        client.view=sanitizeView(data.view);client.lastPongAt=Date.now();client.connStale=false;
         if(oldPhase!==data.view.phase||data.view.phase==="lobby")render();
       }else if(data.kind==="pong"){
         client.lastPongAt=Date.now();
@@ -522,8 +703,8 @@ function joinRoom(code,isReconnect){
         else setNotice(data.message||"發生錯誤");
       }else if(data.kind==="kicked"){
         client.intentionalLeave=true;exitToHome(data.message||"你已被移出房間");
-      }else if(data.kind==="roomClosed"){
-        client.intentionalLeave=true;exitToHome(data.message||"房主已關閉房間");
+      }else if(data.kind==="hostTransfer"||data.kind==="roomClosed"){
+        startMigration("房主離開，正在由其他玩家接手主持，遊戲繼續…");
       }else if(data.kind==="left"){
         client.intentionalLeave=true;exitToHome("");
       }
@@ -532,12 +713,12 @@ function joinRoom(code,isReconnect){
       if(client.intentionalLeave)return;
       if(!settled){
         settled=true;clearTimeout(timer);
-        if(isReconnect){scheduleReconnect();return;}
+        if(isReconnect){migrationRetry();return;}
         ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
         return;
       }
-      if(client.mode==="guest"){
-        client.connStatus="與房主的連線中斷，嘗試重新連線中…";render();scheduleReconnect();
+      if(client.mode==="guest"&&!client.migrating){
+        startMigration("房主連線中斷，正在接續房間，遊戲繼續…");
       }
     });
     conn.on("error",function(){});
@@ -546,21 +727,104 @@ function joinRoom(code,isReconnect){
     if(settled)return;
     if(err&&err.type==="peer-unavailable"){
       settled=true;clearTimeout(timer);try{peer.destroy();}catch(e){}
-      if(isReconnect){scheduleReconnect();return;}
+      if(isReconnect){migrationRetry();return;}
       ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
     }
   });
+  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
 }
-function scheduleReconnect(){
-  if(client.intentionalLeave||client.mode!=="guest")return;
-  client.reconnectTries++;
-  if(client.reconnectTries>8){
-    client.connStatus="無法重新連線到房主。房主可能已離開或關閉頁面。";render();return;
+function clearMigration(){
+  client.migrating=false;client.reconnectTries=0;
+  client.migrateTimers.forEach(function(t){clearTimeout(t);});
+  client.migrateTimers=[];
+}
+function migrationCandidates(){
+  if(!client.view)return [];
+  var hostId=client.view.hostSeatId;
+  var others=client.view.seats.filter(function(x){return x.id!==hostId;});
+  var online=others.filter(function(x){return x.online;});
+  return online.length?online:others;
+}
+function startMigration(message){
+  if(client.intentionalLeave||client.mode!=="guest"||client.migrating)return;
+  client.migrating=true;client.reconnectTries=0;
+  client.connStatus=message||"正在接續房間…";
+  render();
+  var cands=migrationCandidates();
+  var myIndex=-1;
+  cands.forEach(function(c,i){if(c.id===client.mySeatId)myIndex=i;});
+  // first try reconnecting to the original host (brief blip), then claim in seat order
+  client.migrateTimers.push(setTimeout(function(){
+    if(client.migrating&&client.mode==="guest")joinRoom(client.code,true);
+  },1800));
+  if(myIndex>=0&&client.shadowState){
+    var delay=6000+myIndex*15000;
+    client.migrateTimers.push(setTimeout(function(){
+      if(client.migrating&&client.mode==="guest")claimHost(0);
+    },delay));
   }
-  setTimeout(function(){
-    if(client.intentionalLeave||client.mode!=="guest")return;
-    joinRoom(client.code,true);
-  },2500);
+}
+function migrationRetry(){
+  if(client.intentionalLeave||client.mode!=="guest")return;
+  if(!client.migrating){startMigration();return;}
+  client.reconnectTries++;
+  if(client.reconnectTries>40){
+    client.connStatus="暫時接續不到房間，仍會繼續嘗試；你沒有被踢出，請保持頁面開啟。";
+    render();
+  }
+  client.migrateTimers.push(setTimeout(function(){
+    if(client.migrating&&client.mode==="guest")joinRoom(client.code,true);
+  },3000));
+}
+function claimHost(attempt){
+  if(client.intentionalLeave||client.mode!=="guest"||!client.shadowState)return;
+  if(typeof Peer==="undefined"){migrationRetry();return;}
+  if(client.peer){try{client.peer.destroy();}catch(e){}}
+  var peer=new Peer(PEER_PREFIX+client.code.toLowerCase());
+  client.peer=peer;
+  var done=false;
+  peer.on("open",function(){
+    if(done)return;done=true;
+    if(client.mode!=="guest")return;
+    var state=sanitizeState(JSON.parse(JSON.stringify(client.shadowState)));
+    if(!state)return;
+    state.code=client.code;
+    var oldHost=seatById(state,state.hostSeatId);
+    state.hostSeatId=client.mySeatId;
+    var me=seatById(state,client.mySeatId);
+    if(me){me.online=true;me.away=false;me.lastSeen=Date.now();me.token=client.myToken;}
+    client.state=state;client.mode="host";client.solo=false;client.conns={};
+    client.inputs={};client.botState={};client.disp={};client.lastSyncAt=0;
+    if(oldHost&&oldHost.id!==client.mySeatId){
+      oldHost.online=false;oldHost.away=false;oldHost.ready=false;
+      if(state.game){
+        var r=state.game.runners.filter(function(x){return x.seatId===oldHost.id;})[0];
+        if(r){r.online=false;if(r.status==="alive")r.botControlled=true;}
+      }
+    }
+    if(state.game){
+      var mine=state.game.runners.filter(function(x){return x.seatId===client.mySeatId;})[0];
+      if(mine&&!mine.isBot){mine.online=true;mine.away=false;mine.botControlled=false;}
+    }
+    clearMigration();
+    client.connStatus="";
+    log(state,(me?me.name:"新房主")+" 接手主持，遊戲繼續。");
+    broadcast(true);render();
+    setNotice("房主斷線或離開，你已接手主持，遊戲繼續，其他玩家會自動改連過來。");
+  });
+  peer.on("connection",function(conn){hostOnConnection(conn);});
+  peer.on("disconnected",function(){
+    if(client.mode==="host"){client.connStatus="與連線服務斷線，嘗試重連中…";try{peer.reconnect();}catch(e){}render();}
+  });
+  peer.on("error",function(err){
+    if(done)return;done=true;
+    // room id still held (old host may return) or transient: retry claiming later
+    if(client.migrating&&client.mode==="guest"&&attempt<10){
+      client.migrateTimers.push(setTimeout(function(){
+        if(client.migrating&&client.mode==="guest")claimHost(attempt+1);
+      },5000));
+    }
+  });
 }
 function exitToHome(message){
   if(client.peer){try{client.peer.destroy();}catch(e){}}
@@ -568,6 +832,7 @@ function exitToHome(message){
   client.mySeatId=null;client.myToken=null;client.code="";
   client.peer=null;client.conns={};client.hostConn=null;client.inputs={};client.botState={};
   client.connStatus="";client.intentionalLeave=false;client.reconnectTries=0;
+  clearMigration();client.shadowState=null;ui.info=null;
   client.lastPongAt=0;client.connStale=false;client.disp={};
   ui.busy="";ui.confirm=null;
   render();
@@ -578,8 +843,11 @@ function leaveRoom(){
   if(client.mode==="host"){
     var conns=Object.keys(client.conns).map(function(id){return client.conns[id];})
       .filter(function(c){return c&&c.open;});
-    conns.forEach(function(c){try{c.send({kind:"roomClosed",message:"房主已離開，房間關閉"});}catch(e){}});
-    if(!conns.length)exitToHome("");else setTimeout(function(){exitToHome("");},350);
+    if(conns.length){
+      broadcast(true);
+      conns.forEach(function(c){try{c.send({kind:"hostTransfer"});}catch(e){}});
+      setTimeout(function(){exitToHome("你已離開，房間由其他玩家接手繼續。");},400);
+    }else exitToHome("");
     return;
   }
   if(client.mode==="guest"){
@@ -625,6 +893,7 @@ function startGame(state){
       targetId:null,lastX:0,lastY:0,loseT:0,wp:null,wpT:0,stuckT:0,px:sp[0],py:sp[1]});
   }
   state.game={t:0,dur:s.duration,rate:s.rate,baseRate:s.rate,freezeUntil:0,
+    hunterMult:SPEED_MULT[s.hunterSpeed]||1,botMult:SPEED_MULT[s.botSpeed]||1,
     released:false,reinforced:false,results:null,runners:runners,hunters:hunters,
     missions:{
       seed:{stage:"wait",at:Math.max(10,s.duration*0.07),deadline:s.duration*0.42,carrier:null},
@@ -873,7 +1142,9 @@ function simTick(dt){
   g.runners.forEach(function(r){
     if(r.status!=="alive")return;
     r.prize+=g.rate*dt;
-    var input=r.botControlled?botInput(g,r,dt):(client.inputs[r.seatId]||{x:0,y:0});
+    var rawIn=client.inputs[r.seatId];
+    if(rawIn&&rawIn.t&&Date.now()-rawIn.t>3000)rawIn={x:0,y:0};
+    var input=r.botControlled?botInput(g,r,dt):(rawIn||{x:0,y:0});
     var mx=input.x||0,my=input.y||0;
     var mag=Math.hypot(mx,my);
     if(mag>1){mx/=mag;my/=mag;mag=1;}
@@ -882,7 +1153,7 @@ function simTick(dt){
     r.sprinting=wantSprint&&r.stamina>0;
     if(r.sprinting)r.stamina=Math.max(0,r.stamina-22*dt);
     else r.stamina=Math.min(100,r.stamina+15*dt);
-    var speed=r.crouch?86:(r.sprinting?228:160);
+    var speed=(r.crouch?86:(r.sprinting?228:160))*(r.botControlled?(g.botMult||1):1);
     r.vx=mx*speed;r.vy=my*speed;
     if(mag>0.08)r.dir=Math.atan2(my,mx);
     moveEntity(r,r.vx*dt,r.vy*dt,16);
@@ -936,10 +1207,10 @@ function simTick(dt){
     }
     var tx,ty,speed,turn;
     if(h.state==="chase"){
-      tx=h.lastX;ty=h.lastY;speed=168;turn=2.9;
+      tx=h.lastX;ty=h.lastY;speed=168*(g.hunterMult||1);turn=2.9;
       if(Math.hypot(tx-h.x,ty-h.y)<24&&h.loseT>0.4){h.state="search";h.targetId=null;h.wpT=0;}
     }else if(h.state==="search"){
-      tx=h.lastX;ty=h.lastY;speed=132;turn=2.6;
+      tx=h.lastX;ty=h.lastY;speed=132*(g.hunterMult||1);turn=2.6;
       if(Math.hypot(tx-h.x,ty-h.y)<36){h.state="patrol";h.wp=null;}
     }else{
       h.wpT-=dt;
@@ -955,7 +1226,7 @@ function simTick(dt){
         h.dwell=2+Math.random()*2.5;h.wp=null;
       }
       if(h.dwell>0||!h.wp){tx=h.x;ty=h.y;speed=0;turn=2.2;}
-      else{tx=h.wp[0];ty=h.wp[1];speed=80;turn=2.2;}
+      else{tx=h.wp[0];ty=h.wp[1];speed=80*(g.hunterMult||1);turn=2.2;}
     }
     var want=Math.atan2(ty-h.y,tx-h.x);
     var diff=angDiff(want,h.dir);
@@ -1006,6 +1277,51 @@ function segHtml(key,options,current,handler){
     return '<button type="button" class="'+(o[0]===current?"on":"")+'" data-seg="'+key+'" data-val="'+o[0]+'" data-handler="'+handler+'">'+o[1]+'</button>';
   }).join("")+'</div>';
 }
+function miniBarHtml(view){
+  return '<span class="mini-bar">'+
+    (client.mode==="host"&&view&&view.phase==="playing"?'<button type="button" class="mini-btn danger" id="abortBtn">中止遊戲</button>':'')+
+    '<button type="button" class="mini-btn" id="leaveBtn">離開房間</button></span>';
+}
+function copyText(text,msg){
+  function done(){setNotice(msg);}
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){setNotice("複製失敗，請手動複製："+text);}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done,fallback);
+  else fallback();
+}
+function inviteLink(code){
+  var base=String(location.href).split("#")[0].split("?")[0];
+  return base+"?room="+encodeURIComponent(code);
+}
+function speedSeg(key,current,handler){
+  return segHtml(key,[["slow","慢"],["mid","中"],["fast","快"]],current,handler);
+}
+function runnerStatusText(r){
+  var t=r.status==="alive"?"逃亡中":r.status==="caught"?"被確保":r.status==="surrendered"?"已自首":"存活成功";
+  if(r.isBot)t+="・機器人";
+  else if(r.away)t+="・背景中（託管）";
+  else if(r.botControlled)t+="・託管中";
+  if(r.carry)t+="・攜帶"+(r.carry==="seed"?"果實種子":"古代鏡子");
+  if(r.hidden&&r.status==="alive")t+="・躲藏中";
+  return t;
+}
+function runnerRowsHtml(g){
+  return g.runners.map(function(r){
+    var isMe=r.seatId===client.mySeatId;
+    var chased=g.hunters.some(function(h){return h.state==="chase"&&h.targetId===r.seatId;});
+    return '<button type="button" class="player-row'+(isMe?" me":"")+'" data-runner="'+esc(r.seatId)+'"'+
+      (chased?' style="border-color:var(--danger);box-shadow:0 0 0 2px var(--danger)"':'')+'>'+
+      '<span class="avatar" style="background:'+r.color+'">'+esc(r.name.slice(0,1))+'</span>'+
+      '<span class="prize-pill">'+fmt(r.status==="alive"?r.prize:r.locked)+'</span>'+
+      '<span class="player-meta"><b'+(isMe?' style="color:var(--accent)"':'')+'>'+esc(r.name)+(isMe?"（你）":"")+'</b>'+
+      '<span>'+esc(runnerStatusText(r))+(chased?"・獵人追逐中":"")+'</span></span></button>';
+  }).join("");
+}
 function renderHome(){
   var counts=[2,3,4,5,6,7,8].map(function(n){return [n,n+" 人"];});
   return '<section class="hero"><h1 class="serif">全員逃走中</h1>'+
@@ -1020,6 +1336,8 @@ function renderHome(){
   '<input class="field" id="nameInput" maxlength="12" placeholder="例如：阿聰" value="'+esc(ui.name)+'" />'+
   '<label class="lbl">快速單人測試（機器人補位，馬上開始）</label>'+
   segHtml("soloCount",counts,ui.soloCount,"solo")+
+  '<label class="lbl">獵人速度</label>'+speedSeg("soloHunterSpeed",ui.soloHunterSpeed,"soloHunter")+
+  '<label class="lbl">機器人逃亡者速度</label>'+speedSeg("soloBotSpeed",ui.soloBotSpeed,"soloBot")+
   '<div class="row" style="margin-top:.8rem"><button class="btn primary" id="soloBtn" style="flex:1">快速單人測試</button></div>'+
   '<label class="lbl">多人連線</label>'+
   '<div class="row"><button class="btn dark" id="createBtn" style="flex:1">建立房間（當房主）</button></div>'+
@@ -1028,7 +1346,7 @@ function renderHome(){
   '<button class="btn" id="joinBtn">加入房間</button></div>'+
   (ui.busy?'<p class="muted">'+esc(ui.busy)+'</p>':'')+
   '<p class="err">'+esc(ui.homeError)+'</p>'+
-  '<p class="small-text muted">朋友打開這個頁面、輸入名字和房間碼就能加入。房主裝置主持遊戲，對局期間請保持頁面開啟。</p>'+
+  '<p class="small-text muted">朋友打開邀請連結或輸入房間碼就能加入。切到背景不會被踢出；房主斷線會由其他真人自動接手，遊戲繼續。</p>'+
   '</section>'+
   '<section class="panel"><h2 class="sec serif">模式重點</h2>'+
   '<p style="line-height:1.8;margin:.2rem 0">獎金每秒 <b>200</b> 累積（5 分鐘全程存活約 60,000）。'+
@@ -1045,10 +1363,10 @@ function seatRow(s,view){
   return '<div class="seat"><span class="dot '+(s.online?"":"off")+'"></span>'+
   '<span class="avatar" style="background:'+COLORS[idx%COLORS.length]+'">'+esc(s.name.slice(0,1))+'</span>'+
   '<b>'+esc(s.name)+'</b>'+(isHost?'<span class="tag">房主</span>':'')+(isMe?'<span class="tag">你</span>':'')+
-  '<span class="tag">'+(s.online?"連線中":"離線")+'</span>'+
+  '<span class="tag">'+(s.online?(s.away?"連線中（背景）":"連線中"):"離線託管")+'</span>'+
   '<span class="pill '+(s.ready?"safe":"")+'">'+(s.ready?"已準備":"未準備")+'</span>'+
   '<span style="flex:1"></span>'+
-  (client.mode==="host"&&!isHost?'<button class="btn small danger" data-kick="'+s.id+'">移出</button>':'')+
+  (client.mode==="host"&&!isHost?'<button class="btn small danger" data-kick="'+esc(s.id)+'">移出</button>':'')+
   '</div>';
 }
 function renderLobby(view){
@@ -1066,11 +1384,14 @@ function renderLobby(view){
       segHtml("hunters",[2,3,4,5].map(function(n){return [n,n+" 名"];}),s.hunters,"setting")+
       '<label class="lbl">獎金單價（每秒）</label>'+
       segHtml("rate",[[100,"100"],[200,"200"],[300,"300"]],s.rate,"setting")+
+      '<label class="lbl">獵人速度</label>'+speedSeg("hunterSpeed",s.hunterSpeed||"mid","setting")+
+      (botCount>0?'<label class="lbl">機器人逃亡者速度</label>'+speedSeg("botSpeed",s.botSpeed||"mid","setting"):'')+
       '<label class="check-row"><input type="checkbox" id="botFillChk" '+(s.botFill?"checked":"")+' />'+
       '<span><b>機器人補位</b><br><span class="small-text muted">真人不足時由機器人逃亡者補滿到設定人數</span></span></label>';
   }else{
     settingsHtml='<p style="line-height:1.9;margin:.2rem 0">逃亡者 <b>'+s.total+' 人</b>・時間 <b>'+fmtTime(s.duration)+
-      '</b>・獵人 <b>'+s.hunters+' 名</b>・獎金每秒 <b>'+s.rate+'</b>・機器人補位 <b>'+(s.botFill?"開":"關")+'</b></p>'+
+      '</b>・獵人 <b>'+s.hunters+' 名</b>（速度 '+(SPEED_LABEL[s.hunterSpeed]||"中")+'）・獎金每秒 <b>'+s.rate+'</b>・機器人補位 <b>'+(s.botFill?"開":"關")+'</b>'+
+      (botCount>0?'・機器人速度 <b>'+(SPEED_LABEL[s.botSpeed]||"中")+'</b>':'')+'</p>'+
       '<p class="small-text muted">設定由房主調整；房主改設定時所有人的準備狀態會重置。</p>';
   }
   var botRows="";
@@ -1080,11 +1401,14 @@ function renderLobby(view){
   var emptyRows="";
   if(!s.botFill)for(var j=humans;j<s.total;j++)
     emptyRows+='<div class="seat muted">等待玩家加入…</div>';
-  return '<section class="panel" style="margin-bottom:1rem"><div class="row" style="justify-content:space-between">'+
-    '<div><div class="small-text muted">房間碼（朋友輸入這組加入）</div><div class="room-code serif">'+esc(view.code)+'</div></div>'+
-    '<div style="text-align:right"><span class="tag">'+(isHost?"你是房主":"已加入房間")+'</span>'+
+  return '<section class="panel" style="margin-bottom:1rem"><div class="row" style="justify-content:space-between;align-items:flex-start">'+
+    '<div><div class="small-text muted">房間碼（朋友輸入這組加入）</div><div class="room-code serif">'+esc(view.code)+'</div>'+
+    '<div class="copy-row"><button type="button" class="btn small" id="copyCodeBtn">複製房間碼</button>'+
+    '<button type="button" class="btn small" id="copyLinkBtn">複製邀請連結</button></div></div>'+
+    '<div style="text-align:right"><div class="row" style="justify-content:flex-end">'+miniBarHtml(view)+'</div>'+
+    '<div style="margin-top:.45rem"><span class="tag">'+(isHost?"你是房主":"已加入房間")+'</span></div>'+
     (client.connStatus?'<div class="small-text" style="color:var(--danger);font-weight:700;margin-top:.3rem">'+esc(client.connStatus)+'</div>':'')+
-    '<div class="small-text muted" style="margin-top:.3rem">房主對局期間請保持頁面開啟</div></div></div></section>'+
+    '<div class="small-text muted" style="margin-top:.3rem">背景切換不會斷線；房主斷線由其他真人接手</div></div></div></section>'+
   '<div class="home-grid" style="margin-top:0">'+
   '<section class="panel"><div class="step-head"><span class="step-num">1</span><h2 class="sec serif" style="margin:0">'+
     (isHost?"房主設定":"本局設定")+'</h2></div>'+settingsHtml+'</section>'+
@@ -1093,8 +1417,7 @@ function renderLobby(view){
     (view.countdown>0?'<div class="countdown-big serif">'+view.countdown+'</div><p style="text-align:center" class="muted">全員準備完成，逃亡即將開始…</p>':
       '<p class="small-text muted">所有真人（包含房主）都按準備、座位補滿後，3 秒倒數自動開始。有人取消準備、加入或離開會重置倒數。</p>')+
     '<div class="row" style="margin-top:.6rem"><button class="btn primary" id="readyBtn" style="flex:1">'+
-      (me&&me.ready?"取消準備":"我準備好了")+'</button>'+
-    '<button class="btn danger" id="leaveBtn">離開房間</button></div>'+
+      (me&&me.ready?"取消準備":"我準備好了")+'</button></div>'+
   '</section></div>'+
   '<section class="panel" style="margin-top:1rem"><h2 class="sec serif">房間訊息</h2><div class="log">'+
     view.log.map(function(l){return '<div>'+esc(l)+'</div>';}).join("")+'</div></section>'+
@@ -1128,6 +1451,8 @@ function statusPill(r){
 function renderGame(view){
   var g=view.game, me=myRunner(view);
   var alive=g.runners.filter(function(r){return r.status==="alive";}).length;
+  var hasBot=g.runners.some(function(r){return r.isBot;});
+  var s=view.settings||{};
   var resultsHtml="";
   if(view.phase==="finished"&&g.results){
     resultsHtml='<div class="results"><div class="results-card"><h2 class="sec serif" style="text-align:center">結算排名</h2>'+
@@ -1137,49 +1462,62 @@ function renderGame(view){
         '<b>'+esc(r.name)+'</b>'+(r.isBot?'<span class="tag">機器人</span>':'')+
         statusPill(r)+'<span style="flex:1"></span><b>'+fmt(r.locked)+'</b></div>';
       }).join("")+
-      '<p class="small-text muted" style="text-align:center">存活與自首者確保獎金，被確保者歸零。</p>'+
+      '<p class="small-text muted" style="text-align:center">存活與自首者確保獎金，被確保者歸零。下一局會清除上一局訊息與標記。</p>'+
       '<div class="row">'+(client.mode==="host"?
         '<button class="btn primary" id="againBtn" style="flex:1">再來一局（回準備室）</button>':
         '<span class="muted" style="flex:1;text-align:center">等待房主決定下一局…</span>')+
-      '<button class="btn danger" id="leaveBtn2">離開</button></div></div></div>';
+      '</div></div></div>';
   }
-  return '<div class="hud"><div class="panel"><div class="hud-grid">'+
-    '<span><span class="lab">剩餘時間</span><br><span class="big" id="hudTime">'+fmtTime(g.dur-g.t)+'</span></span>'+
-    '<span><span class="lab">我的獎金</span><br><span class="big" id="hudPrize">'+fmt(me?(me.status==="alive"?me.prize:me.locked):0)+'</span></span>'+
-    '<span><span class="lab">單價</span><br><span class="val" id="hudRate">每秒 '+g.rate+'</span></span>'+
-    '<span><span class="lab">存活逃亡者</span><br><span class="val" id="hudAlive">'+alive+' / '+g.runners.length+'</span></span>'+
-    '<span><span class="lab">獵人</span><br><span class="val" id="hudHunters">'+g.hunters.length+' 名</span></span>'+
-    '<span><span class="lab">體力</span><br><span class="stam"><i id="hudStam"></i></span></span>'+
-    '<span class="warn" id="hudWarn"></span>'+
-    '<span style="flex:1"></span>'+
-    (client.mode==="host"&&view.phase==="playing"?'<button class="btn small danger" id="abortBtn">中止對局</button>':'')+
-    '<button class="btn small" id="leaveBtn">離開</button>'+
+  return '<div class="status-bar">'+
+    '<span class="time-block"><span class="lab">剩餘時間</span><br><span class="big" id="hudTime">'+fmtTime(g.dur-g.t)+'</span></span>'+
+    '<span class="phase-title serif">'+(view.phase==="finished"?"結算":"逃亡進行中")+'</span>'+
+    '<span class="hint"><span id="hudMission">'+esc(missionText(g))+'</span>'+
+    '<br><span class="small-text" style="color:#cbbd8f">獵人速度 '+(SPEED_LABEL[s.hunterSpeed]||"中")+
+    (hasBot?'・機器人速度 '+(SPEED_LABEL[s.botSpeed]||"中"):'')+'・房間 '+esc(view.code)+'</span>'+
+    (client.connStatus?'<br><span class="warn">'+esc(client.connStatus)+'</span>':'')+
+    ' <span class="warn" id="hudWarn"></span></span>'+
+    '<span class="stat"><span class="lab">單價</span><br><span class="val" id="hudRate">每秒 '+g.rate+'</span></span>'+
+    '<span class="stat"><span class="lab">存活</span><br><span class="val" id="hudAlive">'+alive+' / '+g.runners.length+'</span></span>'+
+    '<span class="stat"><span class="lab">獵人</span><br><span class="val" id="hudHunters">'+g.hunters.length+' 名</span></span>'+
+    miniBarHtml(view)+
     '</div>'+
-    '<div class="small-text" id="hudMission" style="color:#e6dcbc;margin-top:.3rem">'+esc(missionText(g))+'</div>'+
-    (client.connStatus?'<div class="small-text" style="color:#ff9d8a;font-weight:700">'+esc(client.connStatus)+'</div>':'')+
-    '</div></div>'+
-  '<div class="game-grid"><section class="stage" id="stage">'+
-    '<canvas id="gameCanvas" aria-label="逃亡地圖"></canvas>'+
-    '<div id="missionPop"></div>'+resultsHtml+
-    '<div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>'+
-    '<div class="touch-btns">'+
-      '<button type="button" id="actBtn" class="act">互動</button>'+
-      '<button type="button" id="sprintBtn">衝刺</button>'+
-      '<button type="button" id="crouchBtn">蹲下</button>'+
-    '</div></section>'+
-  '<aside class="side-stack">'+
-    '<section class="panel"><h2 class="sec serif">逃亡者</h2><div id="runnerList"></div>'+
-    '<p class="small-text muted">牢房：<span id="jailList">尚無人被確保</span></p></section>'+
-    '<section class="panel"><h2 class="sec serif">即時訊息</h2><div class="log" id="gameLog"></div></section>'+
-    '<section class="panel"><h2 class="sec serif">操作</h2>'+
-    '<p class="small-text" style="line-height:1.8;margin:0">手機：左下搖桿移動，右下按鈕衝刺／蹲下／按住互動。<br>'+
-    '鍵盤：<span class="kbd">WASD</span>／方向鍵移動，<span class="kbd">Shift</span> 衝刺，<span class="kbd">C</span> 蹲下，按住 <span class="kbd">E</span> 拾取・交付・自首。<br>'+
-    '樹叢裡蹲下或靜止可躲過獵人視線；右上小地圖看全員位置。</p></section>'+
-  '</aside></div>';
+  '<div class="table-grid">'+
+    '<aside class="players-col" id="runnerList">'+runnerRowsHtml(g)+'</aside>'+
+    '<section class="stage stage-wrap" id="stage">'+
+      '<canvas id="gameCanvas" aria-label="逃亡地圖"></canvas>'+
+      '<div class="msg-bubble" id="msgBubble">'+esc(missionText(g))+'</div>'+resultsHtml+
+      '<div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>'+
+    '</section>'+
+    '<aside class="action-col">'+
+      '<button type="button" class="action-btn primary-act" id="actBtn"><span class="ic">互</span>'+
+        '<span><b id="actLabel">互動</b><small>按住拾取・交付・自首（E）</small></span></button>'+
+      '<button type="button" class="action-btn" id="sprintBtn"><span class="ic">衝</span>'+
+        '<span><b>衝刺</b><small>按住加速，耗體力（Shift）</small></span></button>'+
+      '<button type="button" class="action-btn" id="crouchBtn"><span class="ic">蹲</span>'+
+        '<span><b>蹲下躲藏</b><small>樹叢裡蹲下避開視線（C）</small></span></button>'+
+      '<section class="panel side-log"><h2 class="sec serif">即時訊息</h2><div class="log" id="gameLog"></div>'+
+      '<p class="small-text muted">牢房：<span id="jailList">尚無人被確保</span></p>'+
+      '<p class="small-text" style="line-height:1.75;margin:0">手機左下搖桿移動；鍵盤 <span class="kbd">WASD</span>／方向鍵移動。'+
+      '點左側玩家列可看狀態說明；右上小地圖看全員位置。</p></section>'+
+    '</aside>'+
+  '</div>'+
+  '<section class="hand-strip"><div class="hs-title">我的狀態</div><div class="hand-tiles">'+
+    '<div class="hand-tile"><span class="lab">我的獎金</span><div class="big" id="hudPrize">'+
+      fmt(me?(me.status==="alive"?me.prize:me.locked):0)+'</div></div>'+
+    '<div class="hand-tile"><span class="lab">體力</span><div class="big" id="hudStamPct">'+
+      (me?Math.round(me.stamina):100)+'%</div><span class="stam"><i id="hudStam"></i></span></div>'+
+    '<div class="hand-tile"><span class="lab">狀態</span><div class="big" id="myStatus" style="font-size:1.15rem">'+
+      esc(me?runnerStatusText(me):"觀戰")+'</div></div>'+
+    '<div class="hand-tile"><span class="lab">攜帶道具</span><div class="big" id="myCarry" style="font-size:1.15rem">'+
+      (me&&me.carry?(me.carry==="seed"?"果實種子":"古代鏡子"):"無")+'</div></div>'+
+  '</div></section>';
 }
 function render(){
   var app=document.getElementById("app");
   var view=client.view;
+  var phaseKey=client.mode+":"+(view?view.phase:"home");
+  if(render._phase&&render._phase!==phaseKey)window.scrollTo(0,0);
+  render._phase=phaseKey;
   if(client.mode==="home"||!view)app.innerHTML=renderHome();
   else if(view.phase==="lobby")app.innerHTML=renderLobby(view);
   else app.innerHTML=renderGame(view);
@@ -1189,6 +1527,13 @@ function render(){
 }
 function renderOverlay(){
   var ov=document.getElementById("overlay");
+  if(ui.info){
+    ov.innerHTML='<div class="modal-bg"><div class="modal-card"><h2 class="sec serif">'+esc(ui.info.title)+'</h2>'+
+      '<p style="line-height:1.75;white-space:pre-line">'+esc(ui.info.text)+'</p>'+
+      '<div class="row"><button class="btn primary" id="infoClose" style="flex:1">關閉</button></div></div></div>';
+    document.getElementById("infoClose").onclick=function(){ui.info=null;renderOverlay();};
+    return;
+  }
   if(!ui.confirm){ov.innerHTML="";return;}
   var c=ui.confirm;
   ov.innerHTML='<div class="modal-bg"><div class="modal-card"><h2 class="sec serif">'+esc(c.title)+'</h2>'+
@@ -1213,10 +1558,31 @@ function bindUi(){
   if(joinBtn)joinBtn.onclick=function(){joinRoom(ui.joinCode,false);};
   document.querySelectorAll("[data-seg]").forEach(function(btn){
     btn.onclick=function(){
-      var key=btn.getAttribute("data-seg"),val=+btn.getAttribute("data-val");
-      if(btn.getAttribute("data-handler")==="solo"){ui.soloCount=val;render();}
+      var key=btn.getAttribute("data-seg"),raw=btn.getAttribute("data-val");
+      var val=isNaN(+raw)?raw:+raw,handler=btn.getAttribute("data-handler");
+      if(handler==="solo"){ui.soloCount=val;render();}
+      else if(handler==="soloHunter"){ui.soloHunterSpeed=val;render();}
+      else if(handler==="soloBot"){ui.soloBotSpeed=val;render();}
       else hostSetSetting(key,val);
     };
+  });
+  var copyCodeBtn=document.getElementById("copyCodeBtn");
+  if(copyCodeBtn)copyCodeBtn.onclick=function(){copyText(client.code,"房間碼 "+client.code+" 已複製");};
+  var copyLinkBtn=document.getElementById("copyLinkBtn");
+  if(copyLinkBtn)copyLinkBtn.onclick=function(){copyText(inviteLink(client.code),"邀請連結已複製，朋友打開會自動帶入房間碼");};
+  var runnerList=document.getElementById("runnerList");
+  if(runnerList)runnerList.addEventListener("click",function(e){
+    var row=e.target.closest?e.target.closest("[data-runner]"):null;
+    if(!row||!client.view||!client.view.game)return;
+    var r=client.view.game.runners.filter(function(x){return x.seatId===row.getAttribute("data-runner");})[0];
+    if(!r)return;
+    ui.info={title:r.name+" 的狀態",
+      text:"狀態："+runnerStatusText(r)+"\n獎金："+fmt(r.status==="alive"?r.prize:r.locked)+
+      "\n體力："+Math.round(r.stamina)+"%"+
+      "\n\n躲藏：樹叢裡蹲下或靜止，獵人看不見；建築可擋視線。"+
+      "\n任務道具攜帶者會在地圖上被標記，交付到卑彌呼宅邸完成任務。"+
+      "\n自首：在自首電話旁按住互動 3 秒，鎖定當下獎金退出；被獵人碰到獎金歸零。"};
+    renderOverlay();
   });
   var chk=document.getElementById("botFillChk");
   if(chk)chk.onchange=function(){hostSetSetting("botFill",chk.checked);};
@@ -1229,13 +1595,11 @@ function bindUi(){
   if(leaveBtn)leaveBtn.onclick=function(){
     var view=client.view;
     if(view&&view.phase==="playing")
-      askConfirm("離開對局？",client.mode==="host"?"你是房主，離開會關閉整個房間。":"你的座位將由機器人託管，同名重連可接回。","確定離開",leaveRoom);
+      askConfirm("離開對局？",client.mode==="host"?"你是房主，離開後會由其他真人自動接手主持，遊戲繼續，你的角色由機器人託管。":"你的座位將由機器人託管，重新加入同一房間碼可接回。","確定離開",leaveRoom);
     else if(client.mode==="host"&&view&&view.seats.length>1)
-      askConfirm("離開房間？","你是房主，離開會關閉整個房間。","確定離開",leaveRoom);
+      askConfirm("離開房間？","你是房主，離開後會由其他真人自動接手主持，房間不會關閉。","確定離開",leaveRoom);
     else leaveRoom();
   };
-  var leaveBtn2=document.getElementById("leaveBtn2");
-  if(leaveBtn2)leaveBtn2.onclick=leaveRoom;
   var abortBtn=document.getElementById("abortBtn");
   if(abortBtn)abortBtn.onclick=function(){
     askConfirm("中止對局？","所有人回到準備室，本局獎金不結算。","確定中止",function(){act("again",{});});
@@ -1315,7 +1679,7 @@ var lastInputSent=0,lastInputJson="";
 function pushInput(now){
   var inp=computeLocalInput();
   if(client.mode==="host"&&client.state&&client.state.phase==="playing"){
-    client.inputs[client.mySeatId]={x:inp.x,y:inp.y,sprint:inp.sprint,crouch:inp.crouch,act:inp.act};
+    client.inputs[client.mySeatId]={x:inp.x,y:inp.y,sprint:inp.sprint,crouch:inp.crouch,act:inp.act,t:Date.now()};
   }else if(client.mode==="guest"&&client.hostConn&&client.hostConn.open&&
            client.view&&client.view.phase==="playing"){
     var json=JSON.stringify([Math.round(inp.x*20),Math.round(inp.y*20),inp.sprint,inp.crouch,inp.act]);
@@ -1338,6 +1702,9 @@ function updateHud(force){
   set("hudMission",missionText(g));
   var stam=document.getElementById("hudStam");
   if(stam&&me)stam.style.width=clamp(me.stamina,0,100)+"%";
+  set("hudStamPct",(me?Math.round(me.stamina):100)+"%");
+  set("myStatus",me?runnerStatusText(me):"觀戰");
+  set("myCarry",me&&me.carry?(me.carry==="seed"?"果實種子":"古代鏡子"):"無");
   // hunter warning
   var warn="",danger=false;
   if(me&&me.status==="alive"){
@@ -1353,25 +1720,29 @@ function updateHud(force){
   var stage=document.getElementById("stage");
   if(stage)stage.classList.toggle("danger",danger);
   // act button label
-  var actBtn=document.getElementById("actBtn");
-  if(actBtn&&me&&me.status==="alive"){
+  if(me&&me.status==="alive"){
     var target=interactTarget(g,me);
-    var label=target?target.label+"（按住）":"互動";
-    if(actBtn.textContent!==label)actBtn.textContent=label;
+    set("actLabel",target?target.label+"（按住）":"互動");
   }
   // runner list + jail + log (throttled by caller)
   if(force||updateHud._tick===undefined||Date.now()-updateHud._tick>600){
     updateHud._tick=Date.now();
     var list=document.getElementById("runnerList");
-    if(list)list.innerHTML=g.runners.map(function(r){
-      return '<div class="runner-row"><span class="avatar" style="background:'+r.color+';width:1.6rem;height:1.6rem;font-size:.8rem">'+
-        esc(r.name.slice(0,1))+'</span><b>'+esc(r.name)+'</b>'+
-        (r.seatId===client.mySeatId?'<span class="tag">你</span>':'')+
-        (r.isBot?'<span class="tag">機器人</span>':(r.botControlled?'<span class="tag">託管中</span>':''))+
-        (r.carry?'<span class="tag">'+(r.carry==="seed"?"種子":"鏡子")+'</span>':'')+
-        '<span style="flex:1"></span>'+statusPill(r)+
-        '<b>'+fmt(r.status==="alive"?r.prize:r.locked)+'</b></div>';
-    }).join("");
+    if(list){
+      var rows=list.querySelectorAll("[data-runner]");
+      if(rows.length!==g.runners.length)list.innerHTML=runnerRowsHtml(g);
+      else g.runners.forEach(function(r,i){
+        var pill=rows[i].querySelector(".prize-pill");
+        if(pill)pill.textContent=fmt(r.status==="alive"?r.prize:r.locked);
+        var meta=rows[i].querySelector(".player-meta span");
+        if(meta){
+          var chased=g.hunters.some(function(h){return h.state==="chase"&&h.targetId===r.seatId;});
+          meta.textContent=runnerStatusText(r)+(chased?"・獵人追逐中":"");
+          rows[i].style.borderColor=chased?"var(--danger)":"";
+          rows[i].style.boxShadow=chased?"0 0 0 2px var(--danger)":"";
+        }
+      });
+    }
     var jail=document.getElementById("jailList");
     if(jail){
       var caught=g.runners.filter(function(r){return r.status==="caught";});
@@ -1382,18 +1753,16 @@ function updateHud(force){
       logEl.innerHTML=view.log.slice().reverse().map(function(l){return '<div>'+esc(l)+'</div>';}).join("");
     }
   }
-  // mission popup
+  // center message bubble: banner notification, else current mission
   if(g.banner&&g.banner.id!==client.lastBannerId){
     client.lastBannerId=g.banner.id;
     client.bannerUntil=Date.now()+6500;
-    var pop=document.getElementById("missionPop");
-    if(pop)pop.innerHTML='<div class="mission-pop"><div class="mp-head">手機通知</div><h3>'+
-      esc(g.banner.title)+'</h3><p>'+esc(g.banner.text)+'</p></div>';
   }
-  if(client.bannerUntil&&Date.now()>client.bannerUntil){
-    client.bannerUntil=0;
-    var pop2=document.getElementById("missionPop");
-    if(pop2)pop2.innerHTML="";
+  var bubble=document.getElementById("msgBubble");
+  if(bubble){
+    var showBanner=g.banner&&client.bannerUntil&&Date.now()<client.bannerUntil;
+    var html=showBanner?esc(g.banner.title)+"<small>"+esc(g.banner.text)+"</small>":esc(missionText(g));
+    if(bubble.innerHTML!==html)bubble.innerHTML=html;
   }
 }
 /* ================= 地圖繪製 ================= */
@@ -1692,7 +2061,7 @@ function drawMinimap(g,me,W){
 /* ================= 主迴圈 ================= */
 var lastFrame=performance.now(),lastBroadcast=0,lastHud=0,acc=0,lastHostTick=performance.now();
 function hostLogic(now){
-  var dt=Math.min(0.1,(now-lastHostTick)/1000);lastHostTick=now;
+  var dt=Math.min(1,(now-lastHostTick)/1000);lastHostTick=now;
   pushInput(now);
   if(client.mode==="host"&&client.state){
     var state=client.state;
@@ -1704,7 +2073,7 @@ function hostLogic(now){
     if(state.phase==="playing"){
       acc+=dt;
       var step=1/30,guard=0;
-      while(acc>=step&&guard<6&&state.phase==="playing"){simTick(step);acc-=step;guard++;}
+      while(acc>=step&&guard<40&&state.phase==="playing"){simTick(step);acc-=step;guard++;} if(acc>step)acc=0;
       if(now-lastBroadcast>66){lastBroadcast=now;broadcast();}
     }
   }
@@ -1720,25 +2089,50 @@ function frame(now){
   }
 }
 setInterval(function(){
-  // heartbeat + offline detection
+  // heartbeat: background tabs keep the connection; nobody is kicked for being away
   if(client.mode==="guest"&&client.hostConn&&client.hostConn.open){
     try{client.hostConn.send({kind:"ping"});}catch(e){}
-    var stale=client.lastPongAt>0&&Date.now()-client.lastPongAt>12000;
-    if(stale!==client.connStale){client.connStale=stale;render();}
   }
   if(client.mode==="host"&&client.state){
     var changed=false;
     client.state.seats.forEach(function(seat){
-      if(seat.id!==client.mySeatId&&seat.online&&Date.now()-seat.lastSeen>14000){
-        if(markOffline(seat)){
-          changed=true;
-          log(client.state,seat.name+" 連線逾時，由機器人託管。");
+      if(seat.id===client.mySeatId||!seat.online)return;
+      var silent=Date.now()-seat.lastSeen;
+      if(silent>12000&&!seat.away){
+        seat.away=true;changed=true;
+        if(client.state.game){
+          var r=client.state.game.runners.filter(function(x){return x.seatId===seat.id;})[0];
+          if(r&&r.status==="alive"){r.away=true;r.botControlled=true;}
         }
+      }
+      var conn=client.conns[seat.id];
+      if(silent>180000&&(!conn||!conn.open)){
+        if(markOffline(seat)){changed=true;
+          log(client.state,seat.name+" 長時間無回應，由機器人託管（回來會自動接回）。");}
       }
     });
     if(changed){updateCountdown(client.state);broadcast();if(client.state.phase==="lobby")render();}
   }
 },3000);
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState!=="visible")return;
+  // back to foreground: resync immediately, stay in the same screen
+  if(client.mode==="guest"){
+    if(client.hostConn&&client.hostConn.open){
+      try{client.hostConn.send({kind:"ping"});}catch(e){}
+    }else if(!client.intentionalLeave&&client.code){
+      startMigration("正在同步最新狀態…");
+    }
+  }
+  if(client.mode==="host"){lastHostTick=performance.now();broadcast(true);}
+  render();
+});
+(function(){
+  try{
+    var q=new URLSearchParams(location.search).get("room");
+    if(q)ui.joinCode=String(q).trim().toUpperCase().slice(0,5);
+  }catch(e){}
+})();
 render();
 requestAnimationFrame(frame);
 </script>
