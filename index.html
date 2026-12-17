@@ -343,6 +343,7 @@ var HUNTER_SPAWNS = [[800,440],[420,390],[1180,480],[800,670],[310,650],[1330,61
 
 var ui = { name:"", joinCode:"", soloCount:5, soloHunterSpeed:"mid", soloBotSpeed:"mid", homeError:"", busy:"", confirm:null, info:null, rulesOpen:false, note:"", chatDraft:"" };
 var SPEED_MULT={slow:0.88,mid:1,fast:1.12};
+var READY_COUNTDOWN_MS=3000; /* 全員準備後完整 3 秒才開局，期間取消準備一定來得及 */
 var SPEED_LABEL={slow:"慢",mid:"中",fast:"快"};
 var client = {
   mode:"home", solo:false, code:"", mySeatId:null, myToken:null,
@@ -391,7 +392,9 @@ function newRoomState(code){
   return {code:code,phase:"lobby",settings:defaultSettings(),seats:[],hostSeatId:null,
     game:null,log:[],chat:[],latestEvent:null,countdownEndsAt:0};
 }
-function log(state,msg){state.log.push(msg);if(state.log.length>40)state.log.shift();}
+function log(state,msg){state.log.push(msg);if(state.log.length>40)state.log.shift();
+  /* 對局中的每個事件（獵人發現、被確保、自首、任務…）即時同步到最新事件橫幅，不只進紀錄 */
+  if(state.phase==="playing"||state.phase==="finished")setLatestEvent(state,msg);}
 function setLatestEvent(state,text){
   if(!state)return;
   var prev=state.latestEvent;
@@ -548,6 +551,22 @@ function broadcast(forceSync){
     var c=client.conns[id];
     if(c&&c.open){try{c.send({kind:"view",view:client.view});if(syncMsg)c.send(syncMsg);}catch(e){}}
   });
+  if(client.view.phase==="playing"||client.view.phase==="finished")updateLatestDom();
+}
+/* 倒數只更新數字本身，不重建整個準備室，取消準備鈕固定可點、不會被重繪吃掉點擊 */
+function updateCountdownDom(view){
+  var el=document.getElementById("countdownNum");
+  if(view&&view.countdown>0){
+    if(!el)return false;
+    if(el.textContent!==String(view.countdown))el.textContent=view.countdown;
+    return true;
+  }
+  return !el;
+}
+function lobbySignature(view){
+  if(!view)return "";
+  var copy={};Object.keys(view).forEach(function(k){if(k!=="countdown")copy[k]=view[k];});
+  try{return JSON.stringify(copy);}catch(e){return "";}
 }
 function lobbyReadyToStart(state){
   var humans=state.seats.filter(function(s){return !s.isBot;});
@@ -560,7 +579,7 @@ function lobbyReadyToStart(state){
 function updateCountdown(state){
   if(state.phase!=="lobby"){state.countdownEndsAt=0;return;}
   if(lobbyReadyToStart(state)){
-    if(!state.countdownEndsAt)state.countdownEndsAt=Date.now()+3000;
+    if(!state.countdownEndsAt)state.countdownEndsAt=Date.now()+READY_COUNTDOWN_MS;
   }else state.countdownEndsAt=0;
 }
 function resetReady(state){
@@ -588,7 +607,8 @@ function applyAction(state,seat,action,args){
   }
   if(action==="again"&&seat.id===state.hostSeatId&&(state.phase==="finished"||state.phase==="playing")){
     state.phase="lobby"; state.game=null; state.latestEvent=null; resetReady(state);
-    state.log=[]; client.botState={}; client.inputs={}; client.disp={};
+    state.log=[]; state.chat=[]; ui.note=""; ui.chatDraft=""; client.lastChatId="";
+    client.botState={}; client.inputs={}; client.disp={};
     client.lastBannerId=0; client.bannerUntil=0;
     log(state,"回到準備室，上一局訊息與標記已清除，重新準備下一局。");
     broadcast(true); render();
@@ -623,8 +643,9 @@ function cleanName(){
 }
 function enterHostRoom(code,solo,total){
   var state=newRoomState(code);
-  if(total)state.settings.total=total;
-  if(solo){state.settings.hunterSpeed=ui.soloHunterSpeed;state.settings.botSpeed=ui.soloBotSpeed;}
+  /* 首頁的人數／獵人速度／機器人速度，快速單人與建立房間都帶入準備室 */
+  state.settings.total=total||ui.soloCount;
+  state.settings.hunterSpeed=ui.soloHunterSpeed;state.settings.botSpeed=ui.soloBotSpeed;
   var host=makeHumanSeat(ui.name.trim().slice(0,12));
   state.seats.push(host); state.hostSeatId=host.id;
   client.mode="host"; client.solo=!!solo; client.state=state; client.code=code;
@@ -635,8 +656,9 @@ function enterHostRoom(code,solo,total){
   client.view=buildView(state);
   render();
 }
-function quickSolo(){if(cleanName())enterHostRoom(makeCode(),true,ui.soloCount);}
+function quickSolo(){if(ui.busy)return;if(cleanName())enterHostRoom(makeCode(),true,ui.soloCount);}
 function createRoom(attempt){
+  if(ui.busy&&!attempt)return;
   if(!cleanName())return;
   attempt=attempt||0;
   if(typeof Peer==="undefined"){
@@ -767,6 +789,7 @@ function hostOnConnection(conn){
   conn.on("error",function(){});
 }
 function joinRoom(code,isReconnect){
+  if(!isReconnect&&ui.busy)return;
   if(!isReconnect&&!cleanName())return;
   code=String(code||"").trim().toUpperCase();
   if(code.length<4){ui.homeError="請輸入房間碼";render();return;}
@@ -798,8 +821,14 @@ function joinRoom(code,isReconnect){
         ui.busy="";render();
       }else if(data.kind==="view"){
         var oldPhase=client.view?client.view.phase:null;
+        var oldLobbySig=(oldPhase==="lobby")?lobbySignature(client.view):null;
         client.view=sanitizeView(data.view);client.lastPongAt=Date.now();client.connStale=false;
-        if(oldPhase!==data.view.phase||data.view.phase==="lobby")render();
+        if(oldPhase!==data.view.phase)render();
+        else if(data.view.phase==="lobby"){
+          /* 只有倒數秒數變了就原地更新數字，取消準備鈕不重建、固定可點 */
+          if(oldLobbySig!==lobbySignature(client.view)||!updateCountdownDom(client.view))render();
+          else updateChatDom();
+        }
         else{updateLatestDom();updateChatDom();}
       }else if(data.kind==="pong"){
         client.lastPongAt=Date.now();
@@ -1529,16 +1558,16 @@ function renderHome(){
   '<section class="panel"><h2 class="sec serif">開始逃亡</h2>'+
   '<label class="lbl" for="nameInput">你的名字</label>'+
   '<input class="field" id="nameInput" maxlength="12" placeholder="例如：阿聰" value="'+esc(ui.name)+'" />'+
-  '<label class="lbl">快速單人測試（機器人補位，馬上開始）</label>'+
+  '<label class="lbl">逃亡者人數（快速單人／建立房間共用，會帶入準備室）</label>'+
   segHtml("soloCount",counts,ui.soloCount,"solo")+
   '<label class="lbl">獵人速度</label>'+speedSeg("soloHunterSpeed",ui.soloHunterSpeed,"soloHunter")+
   '<label class="lbl">機器人逃亡者速度</label>'+speedSeg("soloBotSpeed",ui.soloBotSpeed,"soloBot")+
-  '<div class="row" style="margin-top:.8rem"><button class="btn primary" id="soloBtn" style="flex:1">快速單人測試</button></div>'+
+  '<div class="row" style="margin-top:.8rem"><button class="btn primary" id="soloBtn" style="flex:1"'+(ui.busy?" disabled":"")+'>快速單人測試</button></div>'+
   '<label class="lbl">多人連線</label>'+
-  '<div class="row"><button class="btn dark" id="createBtn" style="flex:1">建立房間（當房主）</button></div>'+
+  '<div class="row"><button class="btn dark" id="createBtn" style="flex:1"'+(ui.busy?" disabled":"")+'>建立房間（當房主）</button></div>'+
   '<div class="row" style="margin-top:.6rem"><input class="field" id="joinInput" maxlength="5" placeholder="輸入房間碼" '+
   'style="flex:1;text-transform:uppercase" value="'+esc(ui.joinCode)+'" />'+
-  '<button class="btn" id="joinBtn">加入房間</button></div>'+
+  '<button class="btn" id="joinBtn"'+(ui.busy?" disabled":"")+'>加入房間</button></div>'+
   (ui.busy?'<p class="muted">'+esc(ui.busy)+'</p>':'')+
   '<p class="err">'+esc(ui.homeError)+'</p>'+
   '<p class="small-text muted">朋友打開邀請連結或輸入房間碼就能加入。切到背景不會被踢出；房主斷線會由其他真人自動接手，遊戲繼續。</p>'+
@@ -1609,7 +1638,7 @@ function renderLobby(view){
     (isHost?"房主設定":"本局設定")+'</h2></div>'+settingsHtml+'</section>'+
   '<section class="panel"><div class="step-head"><span class="step-num">2</span><h2 class="sec serif" style="margin:0">全員準備</h2></div>'+
     '<div class="seat-list">'+view.seats.map(function(x){return seatRow(x,view);}).join("")+botRows+emptyRows+'</div>'+
-    (view.countdown>0?'<div class="countdown-big serif">'+view.countdown+'</div><p style="text-align:center" class="muted">全員準備完成，逃亡即將開始…</p>':
+    (view.countdown>0?'<div class="countdown-big serif" id="countdownNum">'+view.countdown+'</div><p style="text-align:center" class="muted">全員準備完成，逃亡即將開始…（現在按取消準備還來得及）</p>':
       '<p class="small-text muted">所有真人（包含房主）都按準備、座位補滿後，3 秒倒數自動開始。有人取消準備、加入或離開會重置倒數。</p>')+
     '<div class="row" style="margin-top:.6rem"><button class="btn primary" id="readyBtn" style="flex:1">'+
       (me&&me.ready?"取消準備":"我準備好了")+'</button></div>'+
@@ -1719,7 +1748,7 @@ function render(){
     window.scrollTo(0,0);
     /* 下一局（回準備室）或離開房間時清除私人筆記；準備室寫的會帶進本局 */
     var prev=prevPhase.split(":")[1],next=phaseKey.split(":")[1];
-    if(next==="home"||(next==="lobby"&&(prev==="playing"||prev==="finished")))ui.note="";
+    if(next==="home"||(next==="lobby"&&(prev==="playing"||prev==="finished"))){ui.note="";ui.chatDraft="";client.lastChatId="";}
   }
   render._phase=phaseKey;
   var noteFocus=null,chatFocus=null,active=document.activeElement;
@@ -2299,7 +2328,8 @@ function hostLogic(now){
     if(state.phase==="lobby"&&state.countdownEndsAt){
       if(!lobbyReadyToStart(state)){state.countdownEndsAt=0;broadcast();render();}
       else if(Date.now()>=state.countdownEndsAt){startGame(state);broadcast();render();}
-      else if(now-lastBroadcast>400){lastBroadcast=now;broadcast();render();}
+      else if(now-lastBroadcast>200){lastBroadcast=now;broadcast();
+        if(!updateCountdownDom(client.view))render();}
     }
     if(state.phase==="playing"){
       acc+=dt;
