@@ -344,10 +344,10 @@ var HUNTER_SPAWNS = [[800,440],[420,390],[1180,480],[800,670],[310,650],[1330,61
 var ui = { name:"", joinCode:"", soloCount:5, soloHunterSpeed:"mid", soloBotSpeed:"mid", homeError:"", busy:"", confirm:null, info:null, rulesOpen:false, note:"", chatDraft:"" };
 var SPEED_MULT={slow:0.88,mid:1,fast:1.12};
 var SPEED_LABEL={slow:"慢",mid:"中",fast:"快"};
-/* 機器人速度四段：倍率指思考/反應間隔（超慢3倍、慢2倍、中1倍、快0.5倍）；移動速度另以 BOT_MOVE_MULT 維持合理範圍，不隨思考倍率放大 */
-var BOT_THINK_MULT={xslow:3,slow:2,mid:1,fast:0.5};
+/* 機器人速度四段：倍率指思考/反應間隔（超慢6、慢4、中2、快1）；移動速度另以 BOT_MOVE_MULT 維持合理範圍，不隨思考倍率放大 */
+var BOT_THINK_MULT={xslow:6,slow:4,mid:2,fast:1};
 var BOT_MOVE_MULT={xslow:0.82,slow:0.88,mid:1,fast:1.12};
-var BOT_SPEED_LABEL={xslow:"超慢（思考3倍）",slow:"慢（思考2倍）",mid:"中（思考1倍）",fast:"快（思考0.5倍）"};
+var BOT_SPEED_LABEL={xslow:"超慢",slow:"慢",mid:"中",fast:"快"};
 var client = {
   mode:"home", solo:false, code:"", mySeatId:null, myToken:null,
   state:null, view:null, peer:null, conns:{}, hostConn:null,
@@ -510,7 +510,7 @@ function sanitizeState(state){
   if(state.game){
     state.game.hunterMult=[0.88,1,1.12].indexOf(+state.game.hunterMult)>=0?+state.game.hunterMult:1;
     state.game.botMult=[0.82,0.88,1,1.12].indexOf(+state.game.botMult)>=0?+state.game.botMult:1;
-    state.game.botThinkMult=[3,2,1,0.5].indexOf(+state.game.botThinkMult)>=0?+state.game.botThinkMult:1;
+    state.game.botThinkMult=[6,4,2,1].indexOf(+state.game.botThinkMult)>=0?+state.game.botThinkMult:2;
     state.game.reinforced=!!state.game.reinforced;
   }
   return state;
@@ -1005,7 +1005,7 @@ function startGame(state){
       targetId:null,lastX:0,lastY:0,loseT:0,wp:null,wpT:0,stuckT:0,px:sp[0],py:sp[1]});
   }
   state.game={t:0,dur:s.duration,rate:s.rate,baseRate:s.rate,freezeUntil:0,
-    hunterMult:SPEED_MULT[s.hunterSpeed]||1,botMult:BOT_MOVE_MULT[s.botSpeed]||1,botThinkMult:BOT_THINK_MULT[s.botSpeed]||1,
+    hunterMult:SPEED_MULT[s.hunterSpeed]||1,botMult:BOT_MOVE_MULT[s.botSpeed]||1,botThinkMult:BOT_THINK_MULT[s.botSpeed]||2,
     released:false,reinforced:false,results:null,runners:runners,hunters:hunters,
     missions:{
       seed:{stage:"wait",at:Math.max(10,s.duration*0.07),deadline:s.duration*0.42,carrier:null},
@@ -1093,7 +1093,7 @@ function botInput(g,r,dt){
     return best;
   }
   if(bs.think<=0){
-    bs.think=(0.3+Math.random()*0.25)*(g.botThinkMult||1);
+    bs.think=(0.3+Math.random()*0.25)*(g.botThinkMult||2);
     if(active&&(chasedMe||nh.d<215)&&!(r.hidden&&!chasedMe&&nh.d>95)){
       bs.mode="flee";
       var away=Math.atan2(r.y-nh.h.y,r.x-nh.h.x);
