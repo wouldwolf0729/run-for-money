@@ -234,6 +234,25 @@ body{overflow-x:hidden}
 /* 主題切換列＋私人筆記 */
 .top-row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem;margin-bottom:.6rem}
 .note-panel{margin-top:.9rem}
+/* 上一位玩家行動／最新事件（常駐上方，不遮地圖）＋玩家聊天室（下方） */
+.latest-event{display:flex;flex-wrap:wrap;gap:.45rem .65rem;align-items:flex-start;background:var(--surface);
+  color:var(--text);border:2px solid var(--gold);border-radius:.9rem;padding:.55rem .8rem;margin-bottom:.8rem;box-shadow:var(--shadow)}
+.latest-event .le-label{flex:none;background:var(--ink);color:#f5e9c8;border-radius:999px;
+  padding:.18rem .65rem;font-size:.8rem;font-weight:900;line-height:1.4}
+.latest-event .le-text{flex:1 1 12rem;min-width:0;font-weight:800;line-height:1.55;overflow-wrap:anywhere}
+.chat-panel{margin-top:.9rem}
+.chat-list{max-height:240px;overflow-y:auto;display:grid;gap:.45rem;align-content:start;padding:.15rem}
+.chat-empty{color:var(--dim);padding:.4rem .2rem}
+.chat-msg{background:var(--chip);color:var(--text);border:1px solid var(--border);border-radius:.7rem;
+  padding:.45rem .65rem;line-height:1.55;min-width:0}
+.chat-msg.mine{background:var(--surface2);border-color:var(--gold)}
+.chat-meta{display:flex;flex-wrap:wrap;gap:.25rem .55rem;align-items:baseline}
+.chat-meta b{color:var(--accent);overflow-wrap:anywhere}
+.chat-time{font-size:.78rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.chat-text{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-row{display:flex;gap:.5rem;margin-top:.6rem}
+.chat-row .field{flex:1 1 auto;min-width:0;font-size:1rem}
+.chat-row .btn{flex:none}
 .note-box{width:100%;border:1px solid var(--border);border-radius:.7rem;background:var(--chip);
   color:var(--text);padding:.65rem .8rem;font:inherit;line-height:1.65;resize:vertical;min-height:5.2rem;outline:none}
 .note-box:focus{border-color:var(--accent)}
@@ -322,7 +341,7 @@ var POINTS = {
 var PATROL = [[800,430],[420,380],[1180,470],[800,660],[300,640],[1330,600],[560,820],[1100,820],[800,300],[200,200],[1400,200]];
 var HUNTER_SPAWNS = [[800,440],[420,390],[1180,480],[800,670],[310,650],[1330,610]];
 
-var ui = { name:"", joinCode:"", soloCount:5, soloHunterSpeed:"mid", soloBotSpeed:"mid", homeError:"", busy:"", confirm:null, info:null, rulesOpen:false, note:"" };
+var ui = { name:"", joinCode:"", soloCount:5, soloHunterSpeed:"mid", soloBotSpeed:"mid", homeError:"", busy:"", confirm:null, info:null, rulesOpen:false, note:"", chatDraft:"" };
 var SPEED_MULT={slow:0.88,mid:1,fast:1.12};
 var SPEED_LABEL={slow:"慢",mid:"中",fast:"快"};
 var client = {
@@ -330,7 +349,7 @@ var client = {
   state:null, view:null, peer:null, conns:{}, hostConn:null,
   connStatus:"", intentionalLeave:false, reconnectTries:0, lastPongAt:0, connStale:false,
   shadowState:null, migrating:false, migrateTimers:[], lastSyncAt:0,
-  inputs:{}, botState:{}, lastBannerId:0, bannerUntil:0, disp:{}, lastSnapAt:0
+  inputs:{}, botState:{}, lastBannerId:0, bannerUntil:0, disp:{}, lastSnapAt:0, lastChatId:""
 };
 var localInput = { x:0, y:0, sprint:false, crouch:false, act:false };
 var keys = {};
@@ -370,9 +389,23 @@ function rulesHtml(){
 function defaultSettings(){return {total:5,duration:300,hunters:3,rate:200,botFill:true,hunterSpeed:"mid",botSpeed:"mid"};}
 function newRoomState(code){
   return {code:code,phase:"lobby",settings:defaultSettings(),seats:[],hostSeatId:null,
-    game:null,log:[],countdownEndsAt:0};
+    game:null,log:[],chat:[],latestEvent:null,countdownEndsAt:0};
 }
 function log(state,msg){state.log.push(msg);if(state.log.length>40)state.log.shift();}
+function setLatestEvent(state,text){
+  if(!state)return;
+  var prev=state.latestEvent;
+  state.latestEvent={id:((prev&&+prev.id)||0)+1,text:String(text||"").slice(0,220)};
+}
+function applyChat(state,seat,text){
+  if(!state||!seat||seat.isBot)return false;
+  text=String(text||"").trim().slice(0,200);
+  if(!text)return false;
+  if(!Array.isArray(state.chat))state.chat=[];
+  state.chat.push({id:Date.now()+"-"+uid(),seatId:seat.id,name:seat.name,text:text,time:Date.now()});
+  while(state.chat.length>80)state.chat.shift();
+  return true;
+}
 function makeHumanSeat(name){return {id:uid(),name:name,isBot:false,online:true,ready:false,token:uid()+uid(),lastSeen:Date.now()};}
 function seatById(state,id){return state.seats.filter(function(s){return s.id===id;})[0]||null;}
 function uniqueName(state,wanted){
@@ -402,6 +435,14 @@ function sanitizeView(view){
     x.id=String(x.id||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
     x.online=!!x.online;x.ready=!!x.ready;x.away=!!x.away;x.isBot=!!x.isBot;
   });
+  view.latestEvent=(view.latestEvent&&typeof view.latestEvent==="object")?
+    {id:Math.round(+view.latestEvent.id)||0,text:String(view.latestEvent.text||"").slice(0,220)}:null;
+  view.chat=Array.isArray(view.chat)?view.chat.slice(-80).filter(function(m){
+    return m&&typeof m==="object"&&String(m.text||"").trim();
+  }).map(function(m){return {id:String(m.id||"").slice(0,40),
+    seatId:String(m.seatId||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40),
+    name:String(m.name||"").slice(0,20),text:String(m.text||"").slice(0,200),
+    time:Math.max(0,+m.time||0)};}):[];
   if(view.game){
     var g=view.game;
     g.t=Math.max(0,+g.t||0);g.dur=clamp(+g.dur||300,30,3600);
@@ -475,6 +516,8 @@ function buildView(state){
     seats:state.seats.map(function(s){return {id:s.id,name:s.name,isBot:s.isBot,online:s.online,ready:s.ready,away:!!s.away};}),
     game:state.game?snapshotGame(state.game):null,
     log:state.log.slice(-30),
+    chat:(state.chat||[]).slice(-50).map(function(m){return {id:m.id,seatId:m.seatId,name:m.name,text:m.text,time:m.time};}),
+    latestEvent:state.latestEvent?{id:state.latestEvent.id,text:state.latestEvent.text}:null,
     countdown:state.countdownEndsAt?Math.max(0,Math.ceil((state.countdownEndsAt-Date.now())/1000)):0
   };
 }
@@ -544,7 +587,7 @@ function applyAction(state,seat,action,args){
     return {leftSeatId:seat.id};
   }
   if(action==="again"&&seat.id===state.hostSeatId&&(state.phase==="finished"||state.phase==="playing")){
-    state.phase="lobby"; state.game=null; resetReady(state);
+    state.phase="lobby"; state.game=null; state.latestEvent=null; resetReady(state);
     state.log=[]; client.botState={}; client.inputs={}; client.disp={};
     client.lastBannerId=0; client.bannerUntil=0;
     log(state,"回到準備室，上一局訊息與標記已清除，重新準備下一局。");
@@ -661,7 +704,7 @@ function hostOnConnection(conn){
         var wasOffline=markOnline(existing);
         client.conns[existing.id]=conn;
         conn.send({kind:"welcome",seatId:existing.id,token:existing.token,view:buildView(state)});conn.send({kind:"sync",state:syncState()});
-        if(wasOffline)log(state,existing.name+" 已重新連線，回到座位。");
+        if(wasOffline){log(state,existing.name+" 已重新連線，回到座位。");if(state.phase==="playing")setLatestEvent(state,existing.name+" 已重新連線，回到逃亡。");}
         updateCountdown(state);broadcast();
         if(state.phase==="lobby")render();
         return;
@@ -695,6 +738,11 @@ function hostOnConnection(conn){
         sprint:!!data.sprint,crouch:!!data.crouch,act:!!data.act,t:Date.now()};
       return;
     }
+    if(data.kind==="chat"){
+      markOnline(actor);
+      if(applyChat(state,actor,String(data.text||"")))broadcast();
+      return;
+    }
     if(data.kind==="act"){
       markOnline(actor);
       var result=applyAction(state,actor,String(data.action||""),data.args||{});
@@ -709,7 +757,7 @@ function hostOnConnection(conn){
       delete client.conns[boundSeatId];
       var seat=client.state?seatById(client.state,boundSeatId):null;
       if(seat&&markOffline(seat)){
-        if(client.state.phase==="playing")log(client.state,seat.name+" 連線中斷，由機器人託管（同名重連可接回）。");
+        if(client.state.phase==="playing"){log(client.state,seat.name+" 連線中斷，由機器人託管（同名重連可接回）。");setLatestEvent(client.state,seat.name+" 連線中斷，由機器人託管。");}
         else log(client.state,seat.name+" 連線中斷。");
         updateCountdown(client.state); broadcast();
         if(client.state.phase==="lobby")render();
@@ -752,6 +800,7 @@ function joinRoom(code,isReconnect){
         var oldPhase=client.view?client.view.phase:null;
         client.view=sanitizeView(data.view);client.lastPongAt=Date.now();client.connStale=false;
         if(oldPhase!==data.view.phase||data.view.phase==="lobby")render();
+        else{updateLatestDom();updateChatDom();}
       }else if(data.kind==="pong"){
         client.lastPongAt=Date.now();
         if(client.connStale){client.connStale=false;render();}
@@ -866,7 +915,7 @@ function claimHost(attempt){
     }
     clearMigration();
     client.connStatus="";
-    log(state,(me?me.name:"新房主")+" 接手主持，遊戲繼續。");
+    log(state,(me?me.name:"新房主")+" 接手主持，遊戲繼續。");setLatestEvent(state,(me?me.name:"新房主")+" 接手主持，遊戲繼續。");
     broadcast(true);render();
     setNotice("房主斷線或離開，你已接手主持，遊戲繼續，其他玩家會自動改連過來。");
   });
@@ -891,7 +940,7 @@ function exitToHome(message){
   client.peer=null;client.conns={};client.hostConn=null;client.inputs={};client.botState={};
   client.connStatus="";client.intentionalLeave=false;client.reconnectTries=0;
   clearMigration();client.shadowState=null;ui.info=null;
-  client.lastPongAt=0;client.connStale=false;client.disp={};
+  client.lastPongAt=0;client.connStale=false;client.disp={};client.lastChatId="";ui.chatDraft="";
   ui.busy="";ui.confirm=null;
   render();
   if(message)setNotice(message);
@@ -962,10 +1011,12 @@ function startGame(state){
   state.phase="playing"; state.countdownEndsAt=0;
   client.inputs={}; client.botState={}; client.disp={};
   log(state,"逃亡開始！"+runners.length+" 名逃亡者、"+s.hunters+" 名獵人，限時 "+fmtTime(s.duration)+"。");
+  setLatestEvent(state,"逃亡開始！獵人將在 6 秒後放出，躲進樹叢蹲下可避開獵人視線。");
 }
 function setBanner(g,kind,title,text){
   g.banner={id:(g.banner?g.banner.id:0)+1,kind:kind,title:title,text:text};
   log(client.state,title+" "+text);
+  setLatestEvent(client.state,title+" — "+text);
 }
 function pointInRect(x,y,r,pad){pad=pad||0;return x>r.x-pad&&x<r.x+r.w+pad&&y>r.y-pad&&y<r.y+r.h+pad;}
 function circleHits(x,y,rad){
@@ -1143,6 +1194,7 @@ function dropCarry(g,r){
   var m=g.missions[r.carry];
   if(m.stage==="carried"){m.stage="active";m.carrier=null;}
   log(client.state,r.name+" 掉落了"+(r.carry==="seed"?"果實種子":"古代鏡子")+"，任務道具回到原處。");
+  setLatestEvent(client.state,r.name+" 掉落了"+(r.carry==="seed"?"果實種子":"古代鏡子")+"，任務道具回到原處。");
   r.carry=null;
 }
 function finishGame(state,reason){
@@ -1156,6 +1208,7 @@ function finishGame(state,reason){
     .sort(function(a,b){return b.locked-a.locked||a.caughtAt-b.caughtAt;});
   state.phase="finished";
   log(state,reason);
+  setLatestEvent(state,reason);
   broadcast();render();
 }
 function simTick(dt){
@@ -1227,7 +1280,8 @@ function simTick(dt){
         if(target.kind==="seed"||target.kind==="mirror"){
           var m=g.missions[target.kind];
           if(m.stage==="active"){m.stage="carried";m.carrier=r.seatId;r.carry=target.kind;
-            log(state,r.name+" 取得了"+(target.kind==="seed"?"果實種子":"古代鏡子")+"，地圖上已被標記！");}
+            log(state,r.name+" 取得了"+(target.kind==="seed"?"果實種子":"古代鏡子")+"，地圖上已被標記！");
+            setLatestEvent(state,r.name+" 取得了"+(target.kind==="seed"?"果實種子":"古代鏡子")+"，正送往卑彌呼宅邸，地圖上已被標記！");}
         }else if(target.kind==="deliver"&&r.carry){
           var dm=g.missions[r.carry],what=r.carry;
           dm.stage="done";dm.carrier=null;r.carry=null;
@@ -1352,6 +1406,70 @@ function noteHtml(){
   return '<section class="panel note-panel"><h2 class="sec serif">我的筆記</h2>'+
   '<textarea class="note-box" id="noteBox" rows="3" maxlength="2000" '+
   'placeholder="私人筆記，只有自己看得到；下一局自動清除" aria-label="我的筆記">'+esc(ui.note)+'</textarea></section>';
+}
+function latestEventHtml(view){
+  var text=(view&&view.latestEvent&&view.latestEvent.text)||
+    ((view&&view.log&&view.log.length)?view.log[view.log.length-1]:"逃亡進行中，躲好獵人、累積獎金。");
+  return '<div class="latest-event" role="status"><span class="le-label">上一位玩家行動／最新事件</span>'+
+    '<span class="le-text" id="latestEventText">'+esc(text)+'</span></div>';
+}
+function chatTime(ts){
+  var d=new Date(+ts||Date.now());
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function chatListHtml(view){
+  var msgs=(view&&view.chat)||[];
+  if(!msgs.length)return '<div class="chat-empty">還沒有訊息，打聲招呼吧。</div>';
+  return msgs.map(function(m){
+    var mine=m.seatId===client.mySeatId;
+    return '<div class="chat-msg'+(mine?" mine":"")+'"><span class="chat-meta"><b>'+
+      esc(m.name)+(mine?"（你）":"")+'</b><span class="chat-time">'+chatTime(m.time)+'</span></span>'+
+      '<span class="chat-text">'+esc(m.text)+'</span></div>';
+  }).join("");
+}
+function chatHtml(view){
+  return '<section class="panel chat-panel"><h2 class="sec serif">玩家聊天室</h2>'+
+  '<div class="chat-list" id="chatList" aria-live="polite">'+chatListHtml(view)+'</div>'+
+  '<div class="chat-row"><input class="field" id="chatInput" maxlength="200" '+
+  'placeholder="輸入訊息，Enter 送出" aria-label="聊天訊息" value="'+esc(ui.chatDraft)+'" />'+
+  '<button type="button" class="btn primary" id="chatSendBtn">送出</button></div>'+
+  '<p class="small-text muted" style="margin:.45rem 0 0">訊息即時同步給本房間玩家；打字時不會觸發移動快捷鍵。</p></section>';
+}
+function updateLatestDom(){
+  var el=document.getElementById("latestEventText"),view=client.view;
+  if(!el||!view)return;
+  var text=(view.latestEvent&&view.latestEvent.text)||
+    ((view.log&&view.log.length)?view.log[view.log.length-1]:"");
+  if(text&&el.textContent!==text)el.textContent=text;
+}
+function updateChatDom(){
+  var list=document.getElementById("chatList"),view=client.view;
+  if(!list||!view)return;
+  var msgs=view.chat||[];
+  var lastId=msgs.length?String(msgs[msgs.length-1].id):"";
+  var sameAsBefore=lastId===client.lastChatId;
+  if(sameAsBefore&&list.getAttribute("data-rendered")==="1")return;
+  var nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<90;
+  var ownLast=msgs.length&&msgs[msgs.length-1].seatId===client.mySeatId;
+  var first=client.lastChatId==="";
+  list.innerHTML=chatListHtml(view);
+  list.setAttribute("data-rendered","1");
+  client.lastChatId=lastId;
+  if(first||sameAsBefore||nearBottom||ownLast)list.scrollTop=list.scrollHeight;
+}
+function sendChat(){
+  var input=document.getElementById("chatInput");
+  var text=String(input?input.value:ui.chatDraft).trim().slice(0,200);
+  if(!text)return;
+  ui.chatDraft="";
+  if(input)input.value="";
+  if(client.mode==="host"&&client.state){
+    var seat=seatById(client.state,client.mySeatId);
+    if(applyChat(client.state,seat,text)){broadcast();updateChatDom();}
+  }else if(client.mode==="guest"&&client.hostConn&&client.hostConn.open){
+    try{client.hostConn.send({kind:"chat",text:text});}catch(e){}
+  }
+  if(input)input.focus();
 }
 function miniBarHtml(view){
   return '<span class="mini-bar">'+themeBtnHtml()+
@@ -1498,6 +1616,7 @@ function renderLobby(view){
   '</section></div>'+
   '<section class="panel" style="margin-top:1rem"><h2 class="sec serif">房間訊息</h2><div class="log">'+
     view.log.map(function(l){return '<div>'+esc(l)+'</div>';}).join("")+'</div></section>'+
+  chatHtml(view)+
   noteHtml()+
   '<div style="margin-top:1rem">'+rulesHtml()+'</div>';
 }
@@ -1559,11 +1678,12 @@ function renderGame(view){
     '<span class="stat"><span class="lab">獵人</span><br><span class="val" id="hudHunters">'+g.hunters.length+' 名</span></span>'+
     miniBarHtml(view)+
     '</div>'+
+  latestEventHtml(view)+
   '<div class="table-grid">'+
     '<aside class="players-col" id="runnerList">'+runnerRowsHtml(g)+'</aside>'+
     '<section class="stage stage-wrap" id="stage">'+
       '<canvas id="gameCanvas" aria-label="逃亡地圖"></canvas>'+
-      '<div class="msg-bubble" id="msgBubble">'+esc(missionText(g))+'</div>'+resultsHtml+
+      resultsHtml+
       '<div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>'+
     '</section>'+
     '<aside class="action-col">'+
@@ -1588,7 +1708,7 @@ function renderGame(view){
       esc(me?runnerStatusText(me):"觀戰")+'</div></div>'+
     '<div class="hand-tile"><span class="lab">攜帶道具</span><div class="big" id="myCarry" style="font-size:1.15rem">'+
       (me&&me.carry?(me.carry==="seed"?"果實種子":"古代鏡子"):"無")+'</div></div>'+
-  '</div></section>'+noteHtml();
+  '</div></section>'+noteHtml()+chatHtml(view);
 }
 function render(){
   var app=document.getElementById("app");
@@ -1602,15 +1722,20 @@ function render(){
     if(next==="home"||(next==="lobby"&&(prev==="playing"||prev==="finished")))ui.note="";
   }
   render._phase=phaseKey;
-  var noteFocus=null,active=document.activeElement;
+  var noteFocus=null,chatFocus=null,active=document.activeElement;
   if(active&&active.id==="noteBox"&&prevPhase===phaseKey)
     noteFocus={start:active.selectionStart,end:active.selectionEnd};
+  if(active&&active.id==="chatInput"&&prevPhase===phaseKey)
+    chatFocus={start:active.selectionStart,end:active.selectionEnd};
   if(client.mode==="home"||!view)app.innerHTML=renderHome();
   else if(view.phase==="lobby")app.innerHTML=renderLobby(view);
   else app.innerHTML=renderGame(view);
   bindUi();
   if(noteFocus){var nb=document.getElementById("noteBox");
     if(nb){nb.focus();try{nb.setSelectionRange(noteFocus.start,noteFocus.end);}catch(e){}}}
+  updateChatDom();
+  if(chatFocus){var ci=document.getElementById("chatInput");
+    if(ci){ci.focus();try{ci.setSelectionRange(chatFocus.start,chatFocus.end);}catch(e){}}}
   if(view&&(view.phase==="playing"||view.phase==="finished")){setupCanvas();updateHud(true);}
   renderOverlay();
 }
@@ -1701,6 +1826,20 @@ function bindUi(){
   if(themeBtn)themeBtn.onclick=toggleTheme;
   var noteBox=document.getElementById("noteBox");
   if(noteBox)noteBox.addEventListener("input",function(){ui.note=noteBox.value;});
+  var chatInput=document.getElementById("chatInput");
+  if(chatInput){
+    chatInput.addEventListener("input",function(){ui.chatDraft=chatInput.value;});
+    chatInput.addEventListener("focus",function(){
+      keys={};joyVec.x=0;joyVec.y=0;localInput.x=0;localInput.y=0;
+      localInput.sprint=false;localInput.act=false;
+    });
+    chatInput.addEventListener("keydown",function(e){
+      if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();sendChat();}
+      e.stopPropagation();
+    });
+  }
+  var chatSendBtn=document.getElementById("chatSendBtn");
+  if(chatSendBtn)chatSendBtn.onclick=sendChat;
   bindTouch();
 }
 function bindTouch(){
@@ -1752,6 +1891,11 @@ window.addEventListener("keydown",function(e){
 });
 window.addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false;});
 function computeLocalInput(){
+  var ae=document.activeElement;
+  if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")){
+    localInput.x=0;localInput.y=0;localInput.sprint=false;localInput.act=false;
+    return localInput;
+  }
   var x=joyVec.x,y=joyVec.y;
   if(keys["a"]||keys["arrowleft"])x-=1;
   if(keys["d"]||keys["arrowright"])x+=1;
@@ -1845,18 +1989,10 @@ function updateHud(force){
     if(logEl){
       logEl.innerHTML=view.log.slice().reverse().map(function(l){return '<div>'+esc(l)+'</div>';}).join("");
     }
+    updateChatDom();
   }
-  // center message bubble: banner notification, else current mission
-  if(g.banner&&g.banner.id!==client.lastBannerId){
-    client.lastBannerId=g.banner.id;
-    client.bannerUntil=Date.now()+6500;
-  }
-  var bubble=document.getElementById("msgBubble");
-  if(bubble){
-    var showBanner=g.banner&&client.bannerUntil&&Date.now()<client.bannerUntil;
-    var html=showBanner?esc(g.banner.title)+"<small>"+esc(g.banner.text)+"</small>":esc(missionText(g));
-    if(bubble.innerHTML!==html)bubble.innerHTML=html;
-  }
+  updateLatestDom();
+  if(g.banner&&g.banner.id!==client.lastBannerId)client.lastBannerId=g.banner.id;
 }
 /* ================= 地圖繪製 ================= */
 var canvas=null,ctx=null;
