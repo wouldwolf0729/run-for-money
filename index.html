@@ -361,6 +361,57 @@ body{overflow-x:hidden}
   .table-grid{grid-template-columns:128px minmax(0,1fr) 112px}
   .stage canvas{height:calc(100svh - 168px);min-height:220px}
 }
+/* ===== 手機直式：BGA 式版面（頂部薄玩家列・中央地圖最大・底部狀態/行動藥丸） =====
+   像 BGA 手機版：其他玩家縮成頂部一排小面板，中央棋盤/地圖佔滿寬度，
+   自己狀態與行動在底部一排，不用左欄、不用左右滑。電腦版不變。 */
+@media (max-width:1019px) and (orientation:portrait){
+  .wrap{padding:.4rem .4rem 1.6rem}
+  /* 頂部狀態列再薄一點：一行數字＋一行任務提示 */
+  .status-bar{padding:.4rem .55rem;gap:.25rem .6rem;margin-bottom:.4rem;border-radius:.7rem}
+  .status-bar .time-block{padding:.15rem .5rem}
+  .status-bar .time-block .big{font-size:1.05rem}
+  .status-bar .phase-title{font-size:.92rem}
+  .status-bar .hint{order:6;flex:1 1 100%;font-size:.78rem;line-height:1.4}
+  .status-bar .stat .val{font-size:.82rem}
+  .latest-event{padding:.35rem .55rem;margin-bottom:.45rem;border-width:1px}
+  .latest-event .le-text{font-size:.78rem;line-height:1.4}
+  /* 版面：玩家列(頂) → 地圖(中央滿寬) → 行動藥丸 → 我的狀態 → 訊息 */
+  .table-grid{grid-template-columns:minmax(0,1fr);gap:.45rem;
+    grid-template-areas:"players" "stage" "actions" "hand" "log"}
+  /* 頂部薄玩家列：一排小面板（人多自動換第二排），名字橫排 */
+  .players-col{grid-area:players;display:grid;gap:.35rem;
+    grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+  .player-row{grid-template-columns:minmax(0,1fr);row-gap:.18rem;
+    padding:.32rem .38rem;border-radius:.6rem;justify-items:start}
+  .player-row .avatar{grid-row:1;grid-column:1;width:1.3rem;height:1.3rem;font-size:.7rem;border-width:1px}
+  .player-meta{grid-row:2;grid-column:1;width:100%}
+  .player-meta b{font-size:.66rem;letter-spacing:-.02em}
+  .player-meta span{display:none}
+  .prize-pill{grid-row:3;grid-column:1;justify-self:stretch;text-align:center;
+    padding:.08rem .3rem;font-size:.72rem}
+  /* 中央地圖佔滿寬、盡量高，搖桿疊在地圖左下 */
+  .stage-wrap{grid-area:stage;min-width:0}
+  .stage{border-width:2px;border-radius:.7rem}
+  .stage canvas{height:clamp(300px,44svh,520px)}
+  .joy{width:92px;height:92px;left:10px;bottom:10px}
+  .joy-knob{width:42px;height:42px}
+  /* 底部行動小藥丸：一排三顆 */
+  .action-col{grid-area:actions;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+  .action-btn{flex-direction:row;align-items:center;justify-content:center;text-align:center;
+    gap:.4rem;border-radius:999px;border-width:2px;padding:.4rem .3rem;min-height:3.1rem}
+  .action-btn .ic{width:1.8rem;height:1.8rem;border-radius:50%;font-size:.85rem}
+  .action-btn b{font-size:.88rem;white-space:nowrap}
+  .action-btn small{display:none}
+  /* 底部自己狀態：四格一排薄條 */
+  .hand-strip{grid-area:hand;margin-top:0;padding:.5rem .55rem;border-radius:.7rem}
+  .hand-strip .hs-title{display:none}
+  .hand-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+  .hand-tile{min-height:0;padding:.4rem .45rem;border-radius:.6rem}
+  .hand-tile .lab{font-size:.62rem}
+  .hand-tile .big{font-size:.98rem}
+  .side-log{grid-area:log;padding:.6rem .75rem}
+  .side-log .log{max-height:130px}
+}
 </style>
 </head>
 <body>
