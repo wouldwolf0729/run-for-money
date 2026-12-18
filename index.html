@@ -292,6 +292,75 @@ body{overflow-x:hidden}
   .prize-pill{grid-row:1;grid-column:3;justify-self:end}
   .hand-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* ===== 手機／平板直式：縮小版電腦牌桌（左玩家列・中央地圖・右行動欄・底部自己狀態） =====
+   電腦版（>=1020px）維持原版面，只把即時訊息改成右欄下方同一位置。 */
+@media(min-width:1020px){
+  .table-grid{grid-template-areas:"players stage actions" "players stage log" "hand hand hand"}
+  .hand-strip{grid-area:hand;margin-top:0}
+  .players-col{grid-area:players}.stage-wrap{grid-area:stage}
+  .action-col{grid-area:actions}.side-log{grid-area:log}
+}
+@media(max-width:1019px){
+  .wrap{padding:.55rem .55rem 1.8rem}
+  /* 頂部精簡 */
+  .status-bar{padding:.5rem .6rem;gap:.35rem .55rem;margin-bottom:.5rem;border-radius:.85rem}
+  .status-bar .time-block{padding:.22rem .5rem;border-radius:.55rem}
+  .status-bar .time-block .lab{font-size:.6rem}
+  .status-bar .time-block .big{font-size:1.18rem}
+  .status-bar .phase-title{font-size:.98rem}
+  .status-bar .hint{flex:1 1 100%;order:6;font-size:.8rem;line-height:1.45}
+  .status-bar .stat .lab{font-size:.6rem}
+  .status-bar .stat .val{font-size:.85rem}
+  .status-bar .mini-bar{gap:.3rem}
+  .status-bar .mini-btn{min-height:1.75rem;padding:.14rem .5rem;font-size:.74rem}
+  .latest-event{padding:.42rem .6rem;margin-bottom:.55rem;border-radius:.75rem;gap:.3rem .5rem}
+  .latest-event .le-label{font-size:.7rem;padding:.12rem .5rem}
+  .latest-event .le-text{font-size:.82rem;line-height:1.45;flex-basis:9rem}
+  /* 三欄牌桌：左窄玩家列、中央地圖、右行動欄 */
+  .table-grid{grid-template-columns:minmax(86px,148px) minmax(0,1fr) minmax(78px,138px);
+    grid-template-areas:"players stage actions" "hand hand hand" "log log log";gap:.45rem}
+  .players-col{grid-area:players;grid-template-columns:minmax(0,1fr);gap:.4rem}
+  .stage-wrap{grid-area:stage;min-width:0}
+  .action-col{grid-area:actions;grid-template-columns:minmax(0,1fr);gap:.45rem}
+  .side-log{grid-area:log;padding:.7rem .85rem}
+  .side-log .log{max-height:150px}
+  .stage canvas{height:clamp(330px,52svh,470px)}
+  .joy{width:80px;height:80px;left:8px;bottom:8px}
+  .joy-knob{width:38px;height:38px}
+  /* 左側精簡玩家卡：名字橫排不擠直排，獎金牌在名字下方 */
+  .player-row{grid-template-columns:auto minmax(0,1fr);column-gap:.35rem;row-gap:.25rem;
+    padding:.38rem .42rem;border-radius:.7rem;min-height:0}
+  .player-row .avatar{width:1.65rem;height:1.65rem;font-size:.82rem}
+  .player-meta b{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player-meta span{font-size:.64rem;line-height:1.3}
+  .prize-pill{grid-row:2;grid-column:2;justify-self:start;padding:.1rem .45rem;font-size:.74rem}
+  /* 右側行動欄：直向藥丸按鈕（同電腦版），只留圖示＋名稱 */
+  .action-btn{flex-direction:column;align-items:center;text-align:center;gap:.28rem;
+    border-radius:1rem;border-width:2px;padding:.5rem .3rem;min-height:4.1rem}
+  .action-btn .ic{width:2.05rem;height:2.05rem;border-radius:.65rem;font-size:.95rem}
+  .action-btn b{font-size:.84rem;white-space:nowrap}
+  .action-btn small{display:none}
+  /* 底部自己狀態：四格一排（同電腦版手牌區） */
+  .hand-strip{grid-area:hand;margin-top:0;padding:.6rem .65rem;border-radius:.9rem}
+  .hand-strip .hs-title{margin-bottom:.45rem;font-size:.92rem}
+  .hand-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+  .hand-tile{min-height:3.7rem;padding:.45rem .5rem;border-radius:.7rem}
+  .hand-tile .lab{font-size:.64rem}
+  .hand-tile .big{font-size:1.02rem;overflow-wrap:normal;word-break:normal}
+  .note-panel,.chat-panel{margin-top:.7rem}
+}
+@media(max-width:430px){
+  .table-grid{grid-template-columns:108px minmax(0,1fr) 76px;gap:.4rem}
+  .player-row .avatar{width:1.45rem;height:1.45rem;font-size:.74rem}
+  .player-meta b{font-size:.71rem}
+  .status-bar .hint .small-text{font-size:.74rem}
+  .player-meta span{font-size:.6rem}
+  .player-row{padding:.34rem .38rem}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1019px){
+  .table-grid{grid-template-columns:128px minmax(0,1fr) 112px}
+  .stage canvas{height:calc(100svh - 168px);min-height:220px}
+}
 </style>
 </head>
 <body>
@@ -342,12 +411,10 @@ var PATROL = [[800,430],[420,380],[1180,470],[800,660],[300,640],[1330,600],[560
 var HUNTER_SPAWNS = [[800,440],[420,390],[1180,480],[800,670],[310,650],[1330,610]];
 
 var ui = { name:"", joinCode:"", soloCount:5, soloHunterSpeed:"mid", soloBotSpeed:"mid", homeError:"", busy:"", confirm:null, info:null, rulesOpen:false, note:"", chatDraft:"" };
-var SPEED_MULT={slow:0.88,mid:1,fast:1.12};
-var SPEED_LABEL={slow:"慢",mid:"中",fast:"快"};
-/* 機器人速度四段：倍率指思考/反應間隔（超慢6、慢4、中2、快1）；移動速度另以 BOT_MOVE_MULT 維持合理範圍，不隨思考倍率放大 */
-var BOT_THINK_MULT={xslow:6,slow:4,mid:2,fast:1};
-var BOT_MOVE_MULT={xslow:0.82,slow:0.88,mid:1,fast:1.12};
-var BOT_SPEED_LABEL={xslow:"超慢",slow:"慢",mid:"中",fast:"快"};
+var SPEED_MULT={xslow:0.76,slow:0.88,mid:1,fast:1.12};
+var SPEED_THINK={xslow:6,slow:4,mid:2,fast:1};
+var READY_COUNTDOWN_MS=3000; /* 全員準備後完整 3 秒才開局，期間取消準備一定來得及 */
+var SPEED_LABEL={xslow:"超慢",slow:"慢",mid:"中",fast:"快"};
 var client = {
   mode:"home", solo:false, code:"", mySeatId:null, myToken:null,
   state:null, view:null, peer:null, conns:{}, hostConn:null,
@@ -395,7 +462,9 @@ function newRoomState(code){
   return {code:code,phase:"lobby",settings:defaultSettings(),seats:[],hostSeatId:null,
     game:null,log:[],chat:[],latestEvent:null,countdownEndsAt:0};
 }
-function log(state,msg){state.log.push(msg);if(state.log.length>40)state.log.shift();}
+function log(state,msg){state.log.push(msg);if(state.log.length>40)state.log.shift();
+  /* 對局中的每個事件（獵人發現、被確保、自首、任務…）即時同步到最新事件橫幅，不只進紀錄 */
+  if(state.phase==="playing"||state.phase==="finished")setLatestEvent(state,msg);}
 function setLatestEvent(state,text){
   if(!state)return;
   var prev=state.latestEvent;
@@ -426,7 +495,7 @@ function sanitizeSettings(st){
     rate:[100,200,300].indexOf(+st.rate)>=0?+st.rate:200,
     botFill:!!st.botFill,
     hunterSpeed:SPEED_MULT[st.hunterSpeed]?st.hunterSpeed:"mid",
-    botSpeed:BOT_THINK_MULT[st.botSpeed]?st.botSpeed:"mid"};
+    botSpeed:SPEED_MULT[st.botSpeed]?st.botSpeed:"mid"};
 }
 function sanitizeView(view){
   if(!view||typeof view!=="object")return view;
@@ -508,9 +577,10 @@ function sanitizeState(state){
     h.px=+h.px||h.x;h.py=+h.py||h.y;
   });
   if(state.game){
-    state.game.hunterMult=[0.88,1,1.12].indexOf(+state.game.hunterMult)>=0?+state.game.hunterMult:1;
-    state.game.botMult=[0.82,0.88,1,1.12].indexOf(+state.game.botMult)>=0?+state.game.botMult:1;
-    state.game.botThinkMult=[6,4,2,1].indexOf(+state.game.botThinkMult)>=0?+state.game.botThinkMult:2;
+    state.game.hunterMult=[0.76,0.88,1,1.12].indexOf(+state.game.hunterMult)>=0?+state.game.hunterMult:1;
+    state.game.botMult=[0.76,0.88,1,1.12].indexOf(+state.game.botMult)>=0?+state.game.botMult:1;
+    state.game.hunterThink=[6,4,2,1].indexOf(+state.game.hunterThink)>=0?+state.game.hunterThink:2;
+    state.game.botThink=[6,4,2,1].indexOf(+state.game.botThink)>=0?+state.game.botThink:2;
     state.game.reinforced=!!state.game.reinforced;
   }
   return state;
@@ -553,6 +623,22 @@ function broadcast(forceSync){
     var c=client.conns[id];
     if(c&&c.open){try{c.send({kind:"view",view:client.view});if(syncMsg)c.send(syncMsg);}catch(e){}}
   });
+  if(client.view.phase==="playing"||client.view.phase==="finished")updateLatestDom();
+}
+/* 倒數只更新數字本身，不重建整個準備室，取消準備鈕固定可點、不會被重繪吃掉點擊 */
+function updateCountdownDom(view){
+  var el=document.getElementById("countdownNum");
+  if(view&&view.countdown>0){
+    if(!el)return false;
+    if(el.textContent!==String(view.countdown))el.textContent=view.countdown;
+    return true;
+  }
+  return !el;
+}
+function lobbySignature(view){
+  if(!view)return "";
+  var copy={};Object.keys(view).forEach(function(k){if(k!=="countdown")copy[k]=view[k];});
+  try{return JSON.stringify(copy);}catch(e){return "";}
 }
 function lobbyReadyToStart(state){
   var humans=state.seats.filter(function(s){return !s.isBot;});
@@ -565,7 +651,7 @@ function lobbyReadyToStart(state){
 function updateCountdown(state){
   if(state.phase!=="lobby"){state.countdownEndsAt=0;return;}
   if(lobbyReadyToStart(state)){
-    if(!state.countdownEndsAt)state.countdownEndsAt=Date.now()+3000;
+    if(!state.countdownEndsAt)state.countdownEndsAt=Date.now()+READY_COUNTDOWN_MS;
   }else state.countdownEndsAt=0;
 }
 function resetReady(state){
@@ -593,7 +679,8 @@ function applyAction(state,seat,action,args){
   }
   if(action==="again"&&seat.id===state.hostSeatId&&(state.phase==="finished"||state.phase==="playing")){
     state.phase="lobby"; state.game=null; state.latestEvent=null; resetReady(state);
-    state.log=[]; client.botState={}; client.inputs={}; client.disp={};
+    state.log=[]; state.chat=[]; ui.note=""; ui.chatDraft=""; client.lastChatId="";
+    client.botState={}; client.inputs={}; client.disp={};
     client.lastBannerId=0; client.bannerUntil=0;
     log(state,"回到準備室，上一局訊息與標記已清除，重新準備下一局。");
     broadcast(true); render();
@@ -628,8 +715,9 @@ function cleanName(){
 }
 function enterHostRoom(code,solo,total){
   var state=newRoomState(code);
-  if(total)state.settings.total=total;
-  if(solo){state.settings.hunterSpeed=ui.soloHunterSpeed;state.settings.botSpeed=ui.soloBotSpeed;}
+  /* 首頁的人數／獵人速度／機器人速度，快速單人與建立房間都帶入準備室 */
+  state.settings.total=total||ui.soloCount;
+  state.settings.hunterSpeed=ui.soloHunterSpeed;state.settings.botSpeed=ui.soloBotSpeed;
   var host=makeHumanSeat(ui.name.trim().slice(0,12));
   state.seats.push(host); state.hostSeatId=host.id;
   client.mode="host"; client.solo=!!solo; client.state=state; client.code=code;
@@ -640,8 +728,9 @@ function enterHostRoom(code,solo,total){
   client.view=buildView(state);
   render();
 }
-function quickSolo(){if(cleanName())enterHostRoom(makeCode(),true,ui.soloCount);}
+function quickSolo(){if(ui.busy)return;if(cleanName())enterHostRoom(makeCode(),true,ui.soloCount);}
 function createRoom(attempt){
+  if(ui.busy&&!attempt)return;
   if(!cleanName())return;
   attempt=attempt||0;
   if(typeof Peer==="undefined"){
@@ -772,6 +861,7 @@ function hostOnConnection(conn){
   conn.on("error",function(){});
 }
 function joinRoom(code,isReconnect){
+  if(!isReconnect&&ui.busy)return;
   if(!isReconnect&&!cleanName())return;
   code=String(code||"").trim().toUpperCase();
   if(code.length<4){ui.homeError="請輸入房間碼";render();return;}
@@ -803,8 +893,14 @@ function joinRoom(code,isReconnect){
         ui.busy="";render();
       }else if(data.kind==="view"){
         var oldPhase=client.view?client.view.phase:null;
+        var oldLobbySig=(oldPhase==="lobby")?lobbySignature(client.view):null;
         client.view=sanitizeView(data.view);client.lastPongAt=Date.now();client.connStale=false;
-        if(oldPhase!==data.view.phase||data.view.phase==="lobby")render();
+        if(oldPhase!==data.view.phase)render();
+        else if(data.view.phase==="lobby"){
+          /* 只有倒數秒數變了就原地更新數字，取消準備鈕不重建、固定可點 */
+          if(oldLobbySig!==lobbySignature(client.view)||!updateCountdownDom(client.view))render();
+          else updateChatDom();
+        }
         else{updateLatestDom();updateChatDom();}
       }else if(data.kind==="pong"){
         client.lastPongAt=Date.now();
@@ -1005,7 +1101,8 @@ function startGame(state){
       targetId:null,lastX:0,lastY:0,loseT:0,wp:null,wpT:0,stuckT:0,px:sp[0],py:sp[1]});
   }
   state.game={t:0,dur:s.duration,rate:s.rate,baseRate:s.rate,freezeUntil:0,
-    hunterMult:SPEED_MULT[s.hunterSpeed]||1,botMult:BOT_MOVE_MULT[s.botSpeed]||1,botThinkMult:BOT_THINK_MULT[s.botSpeed]||2,
+    hunterMult:SPEED_MULT[s.hunterSpeed]||1,botMult:SPEED_MULT[s.botSpeed]||1,
+    hunterThink:SPEED_THINK[s.hunterSpeed]||2,botThink:SPEED_THINK[s.botSpeed]||2,
     released:false,reinforced:false,results:null,runners:runners,hunters:hunters,
     missions:{
       seed:{stage:"wait",at:Math.max(10,s.duration*0.07),deadline:s.duration*0.42,carrier:null},
@@ -1093,7 +1190,7 @@ function botInput(g,r,dt){
     return best;
   }
   if(bs.think<=0){
-    bs.think=(0.3+Math.random()*0.25)*(g.botThinkMult||2);
+    bs.think=(0.15+Math.random()*0.125)*(g.botThink||2);
     if(active&&(chasedMe||nh.d<215)&&!(r.hidden&&!chasedMe&&nh.d>95)){
       bs.mode="flee";
       var away=Math.atan2(r.y-nh.h.y,r.x-nh.h.x);
@@ -1313,7 +1410,7 @@ function simTick(dt){
     });
     if(seen){
       h.alertT=(h.alertId===seen.seatId?(h.alertT||0):0)+dt;h.alertId=seen.seatId;
-      if(h.state==="chase"||h.alertT>0.85||sd<62){
+      if(h.state==="chase"||h.alertT>0.425*(g.hunterThink||2)||sd<62){
         if(h.state!=="chase"||h.targetId!==seen.seatId)
           log(state,"獵人發現 "+seen.name+"，開始追逐！");
         h.state="chase";h.targetId=seen.seatId;h.lastX=seen.x;h.lastY=seen.y;h.loseT=0;
@@ -1498,9 +1595,7 @@ function inviteLink(code){
   return base+"?room="+encodeURIComponent(code);
 }
 function speedSeg(key,current,handler){
-  if(key==="botSpeed"||key==="soloBotSpeed")
-    return segHtml(key,[["xslow",BOT_SPEED_LABEL.xslow],["slow",BOT_SPEED_LABEL.slow],["mid",BOT_SPEED_LABEL.mid],["fast",BOT_SPEED_LABEL.fast]],current,handler);
-  return segHtml(key,[["slow","慢"],["mid","中"],["fast","快"]],current,handler);
+  return segHtml(key,[["xslow","超慢"],["slow","慢"],["mid","中"],["fast","快"]],current,handler);
 }
 function runnerStatusText(r){
   var t=r.status==="alive"?"逃亡中":r.status==="caught"?"被確保":r.status==="surrendered"?"已自首":"存活成功";
@@ -1536,16 +1631,16 @@ function renderHome(){
   '<section class="panel"><h2 class="sec serif">開始逃亡</h2>'+
   '<label class="lbl" for="nameInput">你的名字</label>'+
   '<input class="field" id="nameInput" maxlength="12" placeholder="例如：阿聰" value="'+esc(ui.name)+'" />'+
-  '<label class="lbl">快速單人測試（機器人補位，馬上開始）</label>'+
+  '<label class="lbl">逃亡者人數（快速單人／建立房間共用，會帶入準備室）</label>'+
   segHtml("soloCount",counts,ui.soloCount,"solo")+
   '<label class="lbl">獵人速度</label>'+speedSeg("soloHunterSpeed",ui.soloHunterSpeed,"soloHunter")+
-  '<label class="lbl">機器人思考速度</label>'+speedSeg("soloBotSpeed",ui.soloBotSpeed,"soloBot")+
-  '<div class="row" style="margin-top:.8rem"><button class="btn primary" id="soloBtn" style="flex:1">快速單人測試</button></div>'+
+  '<label class="lbl">機器人逃亡者速度</label>'+speedSeg("soloBotSpeed",ui.soloBotSpeed,"soloBot")+
+  '<div class="row" style="margin-top:.8rem"><button class="btn primary" id="soloBtn" style="flex:1"'+(ui.busy?" disabled":"")+'>快速單人測試</button></div>'+
   '<label class="lbl">多人連線</label>'+
-  '<div class="row"><button class="btn dark" id="createBtn" style="flex:1">建立房間（當房主）</button></div>'+
+  '<div class="row"><button class="btn dark" id="createBtn" style="flex:1"'+(ui.busy?" disabled":"")+'>建立房間（當房主）</button></div>'+
   '<div class="row" style="margin-top:.6rem"><input class="field" id="joinInput" maxlength="5" placeholder="輸入房間碼" '+
   'style="flex:1;text-transform:uppercase" value="'+esc(ui.joinCode)+'" />'+
-  '<button class="btn" id="joinBtn">加入房間</button></div>'+
+  '<button class="btn" id="joinBtn"'+(ui.busy?" disabled":"")+'>加入房間</button></div>'+
   (ui.busy?'<p class="muted">'+esc(ui.busy)+'</p>':'')+
   '<p class="err">'+esc(ui.homeError)+'</p>'+
   '<p class="small-text muted">朋友打開邀請連結或輸入房間碼就能加入。切到背景不會被踢出；房主斷線會由其他真人自動接手，遊戲繼續。</p>'+
@@ -1587,13 +1682,13 @@ function renderLobby(view){
       '<label class="lbl">獎金單價（每秒）</label>'+
       segHtml("rate",[[100,"100"],[200,"200"],[300,"300"]],s.rate,"setting")+
       '<label class="lbl">獵人速度</label>'+speedSeg("hunterSpeed",s.hunterSpeed||"mid","setting")+
-      (botCount>0?'<label class="lbl">機器人思考速度</label>'+speedSeg("botSpeed",s.botSpeed||"mid","setting"):'')+
+      (botCount>0?'<label class="lbl">機器人逃亡者速度</label>'+speedSeg("botSpeed",s.botSpeed||"mid","setting"):'')+
       '<label class="check-row"><input type="checkbox" id="botFillChk" '+(s.botFill?"checked":"")+' />'+
       '<span><b>機器人補位</b><br><span class="small-text muted">真人不足時由機器人逃亡者補滿到設定人數</span></span></label>';
   }else{
     settingsHtml='<p style="line-height:1.9;margin:.2rem 0">逃亡者 <b>'+s.total+' 人</b>・時間 <b>'+fmtTime(s.duration)+
       '</b>・獵人 <b>'+s.hunters+' 名</b>（速度 '+(SPEED_LABEL[s.hunterSpeed]||"中")+'）・獎金每秒 <b>'+s.rate+'</b>・機器人補位 <b>'+(s.botFill?"開":"關")+'</b>'+
-      (botCount>0?'・機器人速度 <b>'+(BOT_SPEED_LABEL[s.botSpeed]||BOT_SPEED_LABEL.mid)+'</b>':'')+'</p>'+
+      (botCount>0?'・機器人速度 <b>'+(SPEED_LABEL[s.botSpeed]||"中")+'</b>':'')+'</p>'+
       '<p class="small-text muted">設定由房主調整；房主改設定時所有人的準備狀態會重置。</p>';
   }
   var botRows="";
@@ -1616,7 +1711,7 @@ function renderLobby(view){
     (isHost?"房主設定":"本局設定")+'</h2></div>'+settingsHtml+'</section>'+
   '<section class="panel"><div class="step-head"><span class="step-num">2</span><h2 class="sec serif" style="margin:0">全員準備</h2></div>'+
     '<div class="seat-list">'+view.seats.map(function(x){return seatRow(x,view);}).join("")+botRows+emptyRows+'</div>'+
-    (view.countdown>0?'<div class="countdown-big serif">'+view.countdown+'</div><p style="text-align:center" class="muted">全員準備完成，逃亡即將開始…</p>':
+    (view.countdown>0?'<div class="countdown-big serif" id="countdownNum">'+view.countdown+'</div><p style="text-align:center" class="muted">全員準備完成，逃亡即將開始…（現在按取消準備還來得及）</p>':
       '<p class="small-text muted">所有真人（包含房主）都按準備、座位補滿後，3 秒倒數自動開始。有人取消準備、加入或離開會重置倒數。</p>')+
     '<div class="row" style="margin-top:.6rem"><button class="btn primary" id="readyBtn" style="flex:1">'+
       (me&&me.ready?"取消準備":"我準備好了")+'</button></div>'+
@@ -1677,7 +1772,7 @@ function renderGame(view){
     '<span class="phase-title serif">'+(view.phase==="finished"?"結算":"逃亡進行中")+'</span>'+
     '<span class="hint"><span id="hudMission">'+esc(missionText(g))+'</span>'+
     '<br><span class="small-text muted">獵人速度 '+(SPEED_LABEL[s.hunterSpeed]||"中")+
-    (hasBot?'・機器人速度 '+(BOT_SPEED_LABEL[s.botSpeed]||BOT_SPEED_LABEL.mid):'')+'・房間 '+esc(view.code)+'</span>'+
+    (hasBot?'・機器人速度 '+(SPEED_LABEL[s.botSpeed]||"中"):'')+'・房間 '+esc(view.code)+'</span>'+
     (client.connStatus?'<br><span class="warn">'+esc(client.connStatus)+'</span>':'')+
     ' <span class="warn" id="hudWarn"></span></span>'+
     '<span class="stat"><span class="lab">單價</span><br><span class="val" id="hudRate">每秒 '+g.rate+'</span></span>'+
@@ -1700,12 +1795,11 @@ function renderGame(view){
         '<span><b>衝刺</b><small>按住加速，耗體力（Shift）</small></span></button>'+
       '<button type="button" class="action-btn" id="crouchBtn"><span class="ic">蹲</span>'+
         '<span><b>蹲下躲藏</b><small>樹叢裡蹲下避開視線（C）</small></span></button>'+
-      '<section class="panel side-log"><h2 class="sec serif">即時訊息</h2><div class="log" id="gameLog"></div>'+
-      '<p class="small-text muted">牢房：<span id="jailList">尚無人被確保</span></p>'+
-      '<p class="small-text" style="line-height:1.75;margin:0">手機左下搖桿移動；鍵盤 <span class="kbd">WASD</span>／方向鍵移動。'+
-      '點左側玩家列可看狀態說明；右上小地圖看全員位置。</p></section>'+
     '</aside>'+
-  '</div>'+
+    '<section class="panel side-log"><h2 class="sec serif">即時訊息</h2><div class="log" id="gameLog"></div>'+
+    '<p class="small-text muted">牢房：<span id="jailList">尚無人被確保</span></p>'+
+    '<p class="small-text" style="line-height:1.75;margin:0">手機左下搖桿移動；鍵盤 <span class="kbd">WASD</span>／方向鍵移動。'+
+    '點左側玩家列可看狀態說明；右上小地圖看全員位置。</p></section>'+
   '<section class="hand-strip"><div class="hs-title">我的狀態</div><div class="hand-tiles">'+
     '<div class="hand-tile"><span class="lab">我的獎金</span><div class="big" id="hudPrize">'+
       fmt(me?(me.status==="alive"?me.prize:me.locked):0)+'</div></div>'+
@@ -1715,7 +1809,7 @@ function renderGame(view){
       esc(me?runnerStatusText(me):"觀戰")+'</div></div>'+
     '<div class="hand-tile"><span class="lab">攜帶道具</span><div class="big" id="myCarry" style="font-size:1.15rem">'+
       (me&&me.carry?(me.carry==="seed"?"果實種子":"古代鏡子"):"無")+'</div></div>'+
-  '</div></section>'+noteHtml()+chatHtml(view);
+  '</div></section></div>'+noteHtml()+chatHtml(view);
 }
 function render(){
   var app=document.getElementById("app");
@@ -1726,7 +1820,7 @@ function render(){
     window.scrollTo(0,0);
     /* 下一局（回準備室）或離開房間時清除私人筆記；準備室寫的會帶進本局 */
     var prev=prevPhase.split(":")[1],next=phaseKey.split(":")[1];
-    if(next==="home"||(next==="lobby"&&(prev==="playing"||prev==="finished")))ui.note="";
+    if(next==="home"||(next==="lobby"&&(prev==="playing"||prev==="finished"))){ui.note="";ui.chatDraft="";client.lastChatId="";}
   }
   render._phase=phaseKey;
   var noteFocus=null,chatFocus=null,active=document.activeElement;
@@ -1968,10 +2062,8 @@ function updateHud(force){
     var target=interactTarget(g,me);
     set("actLabel",target?target.label+"（按住）":"互動");
   }
-  // runner list + jail + log (throttled by caller)
-  if(force||updateHud._tick===undefined||Date.now()-updateHud._tick>600){
-    updateHud._tick=Date.now();
-    var list=document.getElementById("runnerList");
+  // runner list prize/status sync on every HUD update
+  var list=document.getElementById("runnerList");
     if(list){
       var rows=list.querySelectorAll("[data-runner]");
       if(rows.length!==g.runners.length)list.innerHTML=runnerRowsHtml(g);
@@ -1987,6 +2079,8 @@ function updateHud(force){
         }
       });
     }
+  if(force||updateHud._tick===undefined||Date.now()-updateHud._tick>600){
+    updateHud._tick=Date.now();
     var jail=document.getElementById("jailList");
     if(jail){
       var caught=g.runners.filter(function(r){return r.status==="caught";});
@@ -2032,7 +2126,8 @@ function drawGame(){
   var view=client.view,g=view.game;
   var W=canvas.width,H=canvas.height;
   var me=myRunner(view);
-  var viewW=W<700?820:1180;
+  var cssW=canvas.clientWidth||W;
+  var viewW=cssW<260?470:(cssW<430?660:(cssW<720?920:1180));
   var scale=W/viewW;
   var viewH=H/scale;
   var focus=me?dispPos("r",me.seatId,me.x,me.y):{x:800,y:500};
@@ -2306,7 +2401,8 @@ function hostLogic(now){
     if(state.phase==="lobby"&&state.countdownEndsAt){
       if(!lobbyReadyToStart(state)){state.countdownEndsAt=0;broadcast();render();}
       else if(Date.now()>=state.countdownEndsAt){startGame(state);broadcast();render();}
-      else if(now-lastBroadcast>400){lastBroadcast=now;broadcast();render();}
+      else if(now-lastBroadcast>200){lastBroadcast=now;broadcast();
+        if(!updateCountdownDom(client.view))render();}
     }
     if(state.phase==="playing"){
       acc+=dt;
