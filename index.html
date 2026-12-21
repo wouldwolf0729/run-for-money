@@ -784,6 +784,52 @@ function enterHostRoom(code,solo,total){
   render();
 }
 function quickSolo(){if(ui.busy)return;if(cleanName())enterHostRoom(makeCode(),true,ui.soloCount);}
+function hostPeerRecover(peer,code){
+  /* 切換 App／背景時連線伺服器連線會被系統切斷，房間畫面還在但朋友找不到房間：持續重連直到重新登記同一房間碼 */
+  if(!peer)return;
+  if(client.mode!=="host"||!client.state||client.code!==code){
+    try{if(peer.disconnected&&!peer.destroyed)peer.reconnect();}catch(e){}return;
+  }
+  if(peer._recovering)return;peer._recovering=true;
+  client.connStatus="與連線服務斷線，嘗試重連中…";
+  if(client.state.phase==="lobby")render();
+  var tries=0;
+  (function again(){
+    if(client.mode!=="host"||!client.state||client.code!==code||client.peer!==peer){peer._recovering=false;return;}
+    if(peer.open&&!peer.disconnected){
+      peer._recovering=false;
+      if(client.connStatus){client.connStatus="";if(client.state.phase==="lobby")render();}
+      broadcast(true);return;
+    }
+    if(peer.destroyed){peer._recovering=false;reopenHostPeer(code,0);return;}
+    try{peer.reconnect();}catch(e){}
+    if(++tries<60)setTimeout(again,3000);else peer._recovering=false;
+  })();
+}
+function reopenHostPeer(code,attempt){
+  /* 房主 peer 已 destroyed：用同一房間碼重建，保留原房間狀態不重置 */
+  attempt=attempt||0;
+  if(client.mode!=="host"||!client.state||client.code!==code)return;
+  var peer=new Peer(PEER_PREFIX+code.toLowerCase(),{pingInterval:3000});
+  client.peer=peer;
+  peer.on("open",function(){
+    if(client.peer!==peer)return;
+    client.connStatus="";broadcast(true);
+    if(client.state&&client.state.phase==="lobby")render();
+  });
+  peer.on("connection",function(conn){hostOnConnection(conn);});
+  peer.on("disconnected",function(){hostPeerRecover(peer,code);});
+  peer.on("error",function(err){
+    if(client.peer!==peer)return;
+    if(err&&err.type==="unavailable-id"&&attempt<20){
+      /* 同一房間碼尚未釋放：等釋放後以同一房間碼重試 */
+      setTimeout(function(){
+        if(client.mode==="host"&&client.code===code&&client.peer===peer)reopenHostPeer(code,attempt+1);
+      },3000);return;
+    }
+    hostPeerRecover(peer,code);
+  });
+}
 function createRoom(attempt){
   if(ui.busy&&!attempt)return;
   if(!cleanName())return;
@@ -793,7 +839,7 @@ function createRoom(attempt){
   }
   var code=makeCode();
   ui.busy="正在建立公開房間…";render();
-  var peer=new Peer(PEER_PREFIX+code.toLowerCase());
+  var peer=new Peer(PEER_PREFIX+code.toLowerCase(),{pingInterval:3000});
   client.peer=peer;
   var settled=false;
   var timer=setTimeout(function(){
@@ -808,9 +854,7 @@ function createRoom(attempt){
     setNotice("公開房間已建立，房間碼 "+code+"。把這個頁面的連結和房間碼傳給朋友即可加入。");
   });
   peer.on("connection",function(conn){hostOnConnection(conn);});
-  peer.on("disconnected",function(){
-    if(client.mode==="host"){client.connStatus="與連線服務斷線，嘗試重連中…";try{peer.reconnect();}catch(e){}render();}
-  });
+  peer.on("disconnected",function(){hostPeerRecover(peer,code);});
   peer.on("error",function(err){
     if(!settled&&err&&err.type==="unavailable-id"&&attempt<5){
       settled=true;clearTimeout(timer);try{peer.destroy();}catch(e){}createRoom(attempt+1);return;
@@ -915,19 +959,32 @@ function hostOnConnection(conn){
   });
   conn.on("error",function(){});
 }
-function joinRoom(code,isReconnect){
-  if(!isReconnect&&ui.busy)return;
-  if(!isReconnect&&!cleanName())return;
+var joinTries=0;
+function joinAttemptFailed(code){
+  /* 房主切背景時房間碼可能暫時登記不到：自動重試約 5 次才顯示找不到房間 */
+  if(joinTries<5){
+    joinTries++;
+    ui.busy="正在連線到房間 "+code+"…（房主可能切到背景，自動重試中）";render();
+    setTimeout(function(){if(ui.busy&&client.mode!=="guest")joinRoom(code,false,true);},2500);
+    return true;
+  }
+  return false;
+}
+function joinRoom(code,isReconnect,isRetry){
+  if(!isReconnect&&!isRetry&&ui.busy)return;
+  if(!isReconnect&&!isRetry&&!cleanName())return;
+  if(!isReconnect&&!isRetry)joinTries=0;
   code=String(code||"").trim().toUpperCase();
   if(code.length<4){ui.homeError="請輸入房間碼";render();return;}
   if(typeof Peer==="undefined"){ui.homeError="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
   if(!isReconnect){ui.busy="正在連線到房間 "+code+"…";ui.homeError="";render();}
   if(client.peer){try{client.peer.destroy();}catch(e){}}
-  var peer=new Peer(); client.peer=peer;
+  var peer=new Peer(undefined,{pingInterval:3000}); client.peer=peer;
   var settled=false;
   var timer=setTimeout(function(){
     if(settled)return;settled=true;try{peer.destroy();}catch(e){}
     if(isReconnect){migrationRetry();return;}
+    if(joinAttemptFailed(code))return;
     ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
   },15000);
   peer.on("open",function(){
@@ -945,7 +1002,7 @@ function joinRoom(code,isReconnect){
         client.mode="guest";client.solo=false;client.code=code;
         client.mySeatId=data.seatId;client.myToken=data.token;client.view=sanitizeView(data.view);
         client.connStatus="";client.reconnectTries=0;client.lastPongAt=Date.now();client.connStale=false;
-        ui.busy="";render();
+        joinTries=0;ui.busy="";render();
       }else if(data.kind==="view"){
         var oldPhase=client.view?client.view.phase:null;
         var oldLobbySig=(oldPhase==="lobby")?lobbySignature(client.view):null;
@@ -977,7 +1034,8 @@ function joinRoom(code,isReconnect){
       if(!settled){
         settled=true;clearTimeout(timer);
         if(isReconnect){migrationRetry();return;}
-        ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
+        if(joinAttemptFailed(code))return;
+    ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
         return;
       }
       if(client.mode==="guest"&&!client.migrating){
@@ -991,7 +1049,8 @@ function joinRoom(code,isReconnect){
     if(err&&err.type==="peer-unavailable"){
       settled=true;clearTimeout(timer);try{peer.destroy();}catch(e){}
       if(isReconnect){migrationRetry();return;}
-      ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
+      if(joinAttemptFailed(code))return;
+    ui.busy="";ui.homeError="找不到這個房間。請確認房間碼正確、房主已建立房間並保持頁面開啟，再試一次。";render();
     }
   });
   peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
@@ -1043,7 +1102,7 @@ function claimHost(attempt){
   if(client.intentionalLeave||client.mode!=="guest"||!client.shadowState)return;
   if(typeof Peer==="undefined"){migrationRetry();return;}
   if(client.peer){try{client.peer.destroy();}catch(e){}}
-  var peer=new Peer(PEER_PREFIX+client.code.toLowerCase());
+  var peer=new Peer(PEER_PREFIX+client.code.toLowerCase(),{pingInterval:3000});
   client.peer=peer;
   var done=false;
   peer.on("open",function(){
@@ -1076,9 +1135,7 @@ function claimHost(attempt){
     setNotice("房主斷線或離開，你已接手主持，遊戲繼續，其他玩家會自動改連過來。");
   });
   peer.on("connection",function(conn){hostOnConnection(conn);});
-  peer.on("disconnected",function(){
-    if(client.mode==="host"){client.connStatus="與連線服務斷線，嘗試重連中…";try{peer.reconnect();}catch(e){}render();}
-  });
+  peer.on("disconnected",function(){hostPeerRecover(peer,client.code);});
   peer.on("error",function(err){
     if(done)return;done=true;
     // room id still held (old host may return) or transient: retry claiming later
@@ -2503,19 +2560,37 @@ setInterval(function(){
     if(changed){updateCountdown(client.state);broadcast();if(client.state.phase==="lobby")render();}
   }
 },3000);
-document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState!=="visible")return;
+function onWake(){
   // back to foreground: resync immediately, stay in the same screen
   if(client.mode==="guest"){
-    if(client.hostConn&&client.hostConn.open){
+    try{if(client.peer&&client.peer.disconnected)client.peer.reconnect();}catch(e){}
+    if(client.migrating&&client.code&&!client.intentionalLeave){
+      joinRoom(client.code,true); /* 重連中回前景：立即重試 */
+    }else if(client.hostConn&&client.hostConn.open){
       try{client.hostConn.send({kind:"ping"});}catch(e){}
     }else if(!client.intentionalLeave&&client.code){
       startMigration("正在同步最新狀態…");
     }
   }
-  if(client.mode==="host"){lastHostTick=performance.now();broadcast(true);}
+  if(client.mode==="host"){
+    if(!client.solo&&client.peer&&(client.peer.disconnected||client.peer.destroyed))
+      hostPeerRecover(client.peer,client.code);
+    lastHostTick=performance.now();broadcast(true);
+  }
   render();
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")onWake();
 });
+window.addEventListener("pageshow",onWake);
+window.addEventListener("focus",onWake);
+window.addEventListener("online",onWake);
+/* 5 秒心跳巡檢房主連線：背景被切斷也持續把同一房間碼登記回來 */
+setInterval(function(){
+  if(client.mode==="host"&&!client.solo&&client.state&&client.peer&&
+     (client.peer.disconnected||client.peer.destroyed))
+    hostPeerRecover(client.peer,client.code);
+},5000);
 (function(){
   try{
     var q=new URLSearchParams(location.search).get("room");
